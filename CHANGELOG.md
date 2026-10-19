@@ -10,6 +10,20 @@ cadence.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-10-19
+
+### Changed
+- Generated models regenerated against the current public spec: `AuditLog`
+  gains the `stripe_import.connected`, `stripe_import.started` and
+  `subscription.imported` action constants, `Subscription` the
+  `import_not_activated` cancellation reason, and the `serves_customer`
+  docstring describes the imported subscription's activation window.
+
+### Fixed
+- A body-less action request (`cancel`, `resume`, `rotate_secret` and the
+  like) now carries `Content-Length: 0` on the bundled curl transport, so a
+  proxy that insists on a length no longer answers 411.
+
 ## [1.1.0] - 2026-10-19
 
 ### Added
@@ -704,7 +718,9 @@ First public release.
   is what lets Monolog, Laravel's `Log` channel and Symfony's logger all drop
   straight in.
 
-[Unreleased]: https://github.com/billkit-eu/billkit-php/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/billkit-eu/billkit-php/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/billkit-eu/billkit-php/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/billkit-eu/billkit-php/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/billkit-eu/billkit-php/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/billkit-eu/billkit-php/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/billkit-eu/billkit-php/compare/v0.8.0...v0.8.1

@@ -36,6 +36,9 @@ final class AuditLog extends BillKitObject
     public const ACTION_SUBSCRIPTION_PLAN_CHANGE_STARTED = 'subscription.plan_change_started';
     public const ACTION_SUBSCRIPTION_REAUTHORIZE_STARTED = 'subscription.reauthorize_started';
     public const ACTION_IMPORT_MANDATE_STARTED = 'import.mandate_started';
+    public const ACTION_STRIPE_IMPORT_CONNECTED = 'stripe_import.connected';
+    public const ACTION_STRIPE_IMPORT_STARTED = 'stripe_import.started';
+    public const ACTION_SUBSCRIPTION_IMPORTED = 'subscription.imported';
     public const ACTION_SUBSCRIPTION_PAYMENT_METHOD_UPDATED = 'subscription.payment_method_updated';
     public const ACTION_SUBSCRIPTION_TRIAL_STARTED = 'subscription.trial_started';
     public const ACTION_SUBSCRIPTION_TRIAL_ENDED = 'subscription.trial_ended';

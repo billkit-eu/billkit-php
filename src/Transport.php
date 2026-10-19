@@ -244,7 +244,7 @@ final class Transport
         // logical call carries the same key, which is what lets a retried
         // POST replay instead of charging twice.
         $idem = $this->autoIdempotencyKey($method, $opts->idempotencyKey);
-        $headers = $this->buildHeaders($body !== null, $idem, $opts->headers);
+        $headers = $this->buildHeaders($method, $body !== null, $idem, $opts->headers);
         $timeoutMs = self::toMs($opts->timeout ?? $this->timeout);
         $policy = $opts->maxRetries === null
             ? $this->retryPolicy
@@ -669,7 +669,7 @@ final class Transport
      *
      * @return array<string, string>
      */
-    private function buildHeaders(bool $hasBody, ?string $idempotencyKey, array $extra): array
+    private function buildHeaders(string $method, bool $hasBody, ?string $idempotencyKey, array $extra): array
     {
         $headers = [
             'Authorization' => 'Bearer ' . $this->apiKey,
@@ -678,6 +678,13 @@ final class Transport
         ];
         if ($hasBody) {
             $headers['Content-Type'] = 'application/json';
+        } elseif ($method !== 'GET') {
+            // An action with no body (cancel, resume, rotate_secret). curl
+            // sends a body-less POST with no Content-Length at all, which
+            // the API's servers read as empty but a strict proxy answers
+            // with 411, mapped here to InvalidRequestException and never
+            // retried. Say the length outright.
+            $headers['Content-Length'] = '0';
         }
         if ($idempotencyKey !== null) {
             $headers['Idempotency-Key'] = $idempotencyKey;

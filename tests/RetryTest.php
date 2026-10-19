@@ -67,6 +67,24 @@ final class RetryTest extends BillKitTestCase
         self::assertCount(2, $http->requests);
     }
 
+    public function testABodylessActionSaysItsLengthAndACreateDoesNot(): void
+    {
+        // curl sends a body-less POST with no Content-Length at all; a strict
+        // proxy answers 411, which the SDK maps to InvalidRequestException and
+        // never retries. Mutation: drop the elseif in buildHeaders().
+        $http = (new MockHttpClient())
+            ->stage(200, ['id' => 'sub_1', 'object' => 'subscription'])
+            ->stage(200, ['id' => 'cus_1', 'object' => 'customer']);
+        $client = $this->makeClient($http);
+
+        $client->subscriptions->cancel('sub_1');
+        $client->customers->create(['email' => 'a@b.co']);
+
+        self::assertSame('0', $http->requests[0]->getHeaderLine('Content-Length'));
+        self::assertSame('', $http->requests[1]->getHeaderLine('Content-Length'));
+        self::assertSame('application/json', $http->requests[1]->getHeaderLine('Content-Type'));
+    }
+
     public function testRetryReusesSameIdempotencyKey(): void
     {
         $http = (new MockHttpClient())

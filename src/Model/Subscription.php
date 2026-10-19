@@ -19,6 +19,7 @@ final class Subscription extends BillKitObject
     public const CANCELLATION_REASON_TRIAL_EXPIRED_UNPAID = 'trial_expired_unpaid';
     public const CANCELLATION_REASON_PERIOD_END = 'period_end';
     public const CANCELLATION_REASON_PAYMENT_FAILED = 'payment_failed';
+    public const CANCELLATION_REASON_IMPORT_NOT_ACTIVATED = 'import_not_activated';
     public const CANCELLATION_REASON_IMPORTED_FROM_STRIPE = 'imported_from_stripe';
     public const RENEWAL_STATE_AUTO_RENEW = 'auto_renew';
     public const RENEWAL_STATE_PAUSED = 'paused';
@@ -182,7 +183,10 @@ final class Subscription extends BillKitObject
     /**
      * Whether the customer should have access right now. True for an active, trialing or past_due
      * subscription that is renewing; when renewal_state is canceling, paused or stopped, true only
-     * until current_period_end. Use this rather than status to grant access.
+     * until current_period_end. A renewing subscription imported from Stripe that is still waiting
+     * for its customer to add a payment method is true until 14 days after the period they paid
+     * Stripe for, when it is canceled if still waiting. Use this rather than status to grant
+     * access.
      */
     public readonly ?bool $serves_customer;
 
