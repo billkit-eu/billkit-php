@@ -21,16 +21,36 @@ final class Reauthorization extends BillKitObject
 {
     public const OBJECT_NAME = 'reauthorization';
 
+    /**
+     * The provider's payment page. Send the customer here to authorise the new method.
+     */
     public readonly ?string $checkout_url;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Identifier of the billing operation that tracks this replacement, a UUID.
+     */
     public readonly ?string $operation_id;
 
+    /**
+     * Id of the subscription whose payment method is being replaced.
+     */
     public readonly ?string $subscription_id;
 
+    /**
+     * What the customer is charged on the payment page, in minor units of verification_currency: a
+     * small verification charge, or the unpaid renewal for a past_due subscription whose renewals
+     * BillKit charges.
+     */
     public readonly ?int $verification_amount_cents;
 
+    /**
+     * Three-letter ISO 4217 currency code of that charge, uppercase.
+     */
     public readonly ?string $verification_currency;
 
     /**

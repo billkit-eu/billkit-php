@@ -20,6 +20,9 @@ final class SubscriptionDiscount extends BillKitObject
 {
     public const OBJECT_NAME = 'discount';
 
+    /**
+     * Id of the coupon applied to the subscription's charges.
+     */
     public readonly ?string $coupon_id;
 
     /**
@@ -29,6 +32,9 @@ final class SubscriptionDiscount extends BillKitObject
      */
     public readonly ?int $ends_at;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
     /**

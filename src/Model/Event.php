@@ -41,8 +41,15 @@ class Event extends BillKitObject
 
     protected const MAP_FIELDS = ['previous_attributes'];
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * The customer named by data.customer_id. Null unless the request asked for expand=customer,
+     * and null when the payload names no customer or it no longer exists.
+     */
     public readonly ?ExpandedCustomer $customer;
 
     /**
@@ -56,17 +63,32 @@ class Event extends BillKitObject
      */
     public readonly ?BillKitObject $data;
 
+    /**
+     * Unique identifier for the event, beginning evt_.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
     /**
+     * On an update event, the previous values of the fields that changed, keyed as in data. Null
+     * when the event records no such change.
+     *
      * @var array<string, mixed>|null
      */
     public readonly ?array $previous_attributes;
 
+    /**
+     * What happened, such as customer.created.
+     */
     public readonly ?string $type;
 
     /**

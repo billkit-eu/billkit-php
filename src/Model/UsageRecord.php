@@ -18,29 +18,62 @@ final class UsageRecord extends BillKitObject
 
     protected const MAP_FIELDS = ['metadata'];
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Unique identifier for the usage record, prefixed ur_.
+     */
     public readonly ?string $id;
 
+    /**
+     * The deduplication key sent with the record. Null if none was.
+     */
     public readonly ?string $identifier;
 
+    /**
+     * Id of the invoice that billed this usage. Null until it is billed.
+     */
     public readonly ?string $invoice_id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
     /**
+     * Set of key-value pairs stored on the record.
+     *
      * @var array<string, string>|null
      */
     public readonly ?array $metadata;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * When the usage happened, in Unix seconds.
+     */
     public readonly ?int $occurred_at;
 
+    /**
+     * Units of usage recorded.
+     */
     public readonly ?int $quantity;
 
+    /**
+     * Id of the metered subscription the usage was recorded against.
+     */
     public readonly ?string $subscription_id;
 
+    /**
+     * When BillKit decided this usage will never be billed, because the subscription stopped
+     * billing before a period close picked it up, in Unix seconds. Null otherwise.
+     */
     public readonly ?int $written_off_at;
 
     /**

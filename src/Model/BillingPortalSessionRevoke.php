@@ -18,16 +18,35 @@ final class BillingPortalSessionRevoke extends BillKitObject
 {
     public const OBJECT_NAME = 'billing_portal.session';
 
+    /**
+     * Id of the customer the subscription belongs to.
+     */
     public readonly ?string $customer_id;
 
+    /**
+     * Unique identifier for the portal session, prefixed bps_.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * When the session was revoked, in Unix seconds.
+     */
     public readonly ?int $revoked_at;
 
+    /**
+     * Id of the subscription the session covered. Always set today; nullable for future session
+     * types.
+     */
     public readonly ?string $subscription_id;
 
     /**

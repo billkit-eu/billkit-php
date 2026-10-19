@@ -16,22 +16,50 @@ final class TaxRate extends BillKitObject
 {
     public const OBJECT_NAME = 'tax_rate';
 
+    /**
+     * Whether the rate applies to new charges. A country has at most one active rate.
+     */
     public readonly ?bool $active;
 
+    /**
+     * Two-letter ISO 3166-1 country code, uppercase, the rate applies to.
+     */
     public readonly ?string $country_code;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * A label for the rate, or null.
+     */
     public readonly ?string $display_name;
 
+    /**
+     * Unique identifier for the tax rate, prefixed tr_.
+     */
     public readonly ?string $id;
 
+    /**
+     * Whether prices charged in this country already include the tax (true) or have it added on top
+     * (false), for prices whose tax_behavior is unspecified.
+     */
     public readonly ?bool $inclusive;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * The rate in basis points: 2100 is 21 percent.
+     */
     public readonly ?int $rate_basis_points;
 
     /**

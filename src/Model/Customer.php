@@ -22,33 +22,75 @@ final class Customer extends BillKitObject
 
     protected const MAP_FIELDS = ['metadata'];
 
+    /**
+     * Two-letter ISO 3166-1 country code, uppercase, that selects the customer's tax rate. Null
+     * when neither declared nor seen at checkout or on a payment.
+     */
     public readonly ?string $country_code;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * The customer's email address, or null.
+     */
     public readonly ?string $email;
 
+    /**
+     * Unique identifier for the customer, prefixed cus_.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
     /**
+     * Key-value pairs attached to the customer.
+     *
      * @var array<string, string>|null
      */
     public readonly ?array $metadata;
 
+    /**
+     * The customer's full name or business name, or null.
+     */
     public readonly ?string $name;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * True while the customer exists only because a checkout was started and not yet paid. Becomes
+     * false when a payment succeeds.
+     */
     public readonly ?bool $provisional;
 
+    /**
+     * Subscription count and lifetime payments. Null unless the request asked for expand=stats.
+     */
     public readonly ?CustomerStatsInfo $stats;
 
+    /**
+     * The test clock this customer is attached to, or null.
+     */
     public readonly ?string $test_clock_id;
 
+    /**
+     * The customer's VAT registration number, set with POST /v1/customers/{customer_id}/vat_number,
+     * or null.
+     */
     public readonly ?string $vat_number;
 
+    /**
+     * Whether VIES confirmed vat_number as valid. Charges reverse-charge VAT only when it is true
+     * and country_code differs from your account's country.
+     */
     public readonly ?bool $vat_number_validated;
 
     /**

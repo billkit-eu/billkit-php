@@ -23,12 +23,24 @@ final class ExpandedSubscription extends BillKitObject
     public const STATUS_PAST_DUE = 'past_due';
     public const STATUS_CANCELED = 'canceled';
 
+    /**
+     * Unique identifier for the subscription, prefixed sub_.
+     */
     public readonly ?string $id;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Id of the price the subscription is billed at.
+     */
     public readonly ?string $price_id;
 
+    /**
+     * The subscription's status.
+     */
     public readonly ?string $status;
 
     /**

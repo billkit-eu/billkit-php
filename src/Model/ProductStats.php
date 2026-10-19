@@ -23,14 +23,30 @@ final class ProductStats extends BillKitObject
 {
     public const OBJECT_NAME = 'product.stats';
 
+    /**
+     * Number of the product's prices that are active.
+     */
     public readonly ?int $active_price_count;
 
+    /**
+     * Currency of mrr_cents, or null when the subscriptions use more than one.
+     */
     public readonly ?string $currency;
 
+    /**
+     * Monthly recurring revenue of those subscriptions in minor units of currency: yearly prices at
+     * a twelfth, recurring coupons applied, metered prices and tax left out.
+     */
     public readonly ?int $mrr_cents;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Number of active and trialing subscriptions on any of the product's prices.
+     */
     public readonly ?int $subscriber_count;
 
     /**

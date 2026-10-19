@@ -30,18 +30,41 @@ final class RefundEligibilityView extends BillKitObject
     public const REASON_OPERATION_PENDING = 'operation_pending';
     public const REASON_PLAN_CHANGE_PENDING = 'plan_change_pending';
 
+    /**
+     * The refundable balance in minor units of currency, net of earlier refunds and of money an
+     * open dispute has taken back.
+     */
     public readonly ?int $amount_cents;
 
+    /**
+     * Three-letter ISO 4217 currency code of the charge. Null when there is no charge.
+     */
     public readonly ?string $currency;
 
+    /**
+     * Whole days left in the refund window, counting today. Null when no window applies or the
+     * window has closed.
+     */
     public readonly ?int $days_remaining;
 
+    /**
+     * Whether a refund of the whole of amount_cents is expected to succeed now.
+     */
     public readonly ?bool $eligible;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Why a refund is not possible now. Null when eligible is true.
+     */
     public readonly ?string $reason;
 
+    /**
+     * When the refund window closes, in Unix seconds. Null when no window applies.
+     */
     public readonly ?int $window_ends_at;
 
     /**

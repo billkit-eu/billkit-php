@@ -34,6 +34,12 @@ final class Prices extends BaseResource
      * `refund_on_cancel` (`'none'`, `'full'`, `'prorated'`) decides what a
      * cancellation refunds unasked. A metered price must leave it at `'none'`.
      *
+     * `payment_methods` gives the price its own list of methods a checkout may
+     * offer. Leave it out to make the price follow the account instead: its
+     * checkouts offer every method switched on in Mollie and not switched off
+     * in the workspace's settings, and the response's
+     * `payment_methods_from_account` is `true`.
+     *
      * @param array<string, mixed> $params
      * @param array<string, mixed> $opts   idempotency_key, timeout, max_retries, headers
      *
@@ -70,9 +76,17 @@ final class Prices extends BaseResource
      * `'unspecified'`), `payment_methods`, `refund_on_cancel` and the two refund
      * windows.
      *
-     * `refund_window_initial_days` and `refund_window_renewal_days` take `null`
-     * as a value: it is sent as an explicit JSON null and drops the price's
-     * override. Every other `null` is dropped.
+     * `refund_window_initial_days` and `refund_window_renewal_days` take
+     * `null` as a value: it is sent as an explicit JSON null and drops the
+     * price's override. Every other `null` is dropped, `payment_methods`
+     * included, as in 1.0.
+     *
+     * `'follow_account_payment_methods' => true` drops the price's own
+     * `payment_methods` list (sent as a JSON null), so the price follows the
+     * account's payment methods again and `payment_methods_from_account`
+     * reads `true`. It is a key of its own because a `null` `payment_methods`
+     * has meant "leave it alone" since 1.0. Sending it with a
+     * `payment_methods` list throws `InvalidArgumentException`.
      *
      * @param array<string, mixed> $params
      * @param array<string, mixed> $opts   idempotency_key, timeout, max_retries, headers
@@ -81,13 +95,20 @@ final class Prices extends BaseResource
      */
     public function update(string $id, array $params = [], array $opts = []): Price
     {
-        return $this->postObject(
-            '/v1/prices/' . self::p($id),
-            $params,
-            $opts,
-            Price::class,
-            ['refund_window_initial_days', 'refund_window_renewal_days'],
-        );
+        $clearable = ['refund_window_initial_days', 'refund_window_renewal_days'];
+        $follow = $params['follow_account_payment_methods'] ?? false;
+        unset($params['follow_account_payment_methods']);
+        if ($follow === true) {
+            if (($params['payment_methods'] ?? null) !== null) {
+                throw new \InvalidArgumentException(
+                    'Pass payment_methods or follow_account_payment_methods => true, not both.',
+                );
+            }
+            $params['payment_methods'] = null;
+            $clearable[] = 'payment_methods';
+        }
+
+        return $this->postObject('/v1/prices/' . self::p($id), $params, $opts, Price::class, $clearable);
     }
 
     /**

@@ -19,26 +19,60 @@ final class Refund extends BillKitObject
     public const STATUS_SUCCEEDED = 'succeeded';
     public const STATUS_FAILED = 'failed';
 
+    /**
+     * Amount refunded, in minor units of currency.
+     */
     public readonly ?int $amount_cents;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Three-letter ISO 4217 currency code, uppercase.
+     */
     public readonly ?string $currency;
 
+    /**
+     * Unique identifier for the refund.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * String representing the object's type. Always refund.
+     */
     public readonly ?string $object;
 
+    /**
+     * The one-off payment refunded. Null when the refund is against a subscription payment.
+     */
     public readonly ?string $one_shot_payment_id;
 
+    /**
+     * The subscription payment refunded. Null when the refund is against a one-off payment.
+     */
     public readonly ?string $payment_id;
 
+    /**
+     * Why the refund was made, as given when it was created. Null when none was given.
+     */
     public readonly ?string $reason;
 
+    /**
+     * One of pending, succeeded or failed. Refunds settle asynchronously: watch refund.succeeded
+     * and refund.failed.
+     */
     public readonly ?string $status;
 
+    /**
+     * The subscription behind the refunded payment. Null for a one-off payment.
+     */
     public readonly ?string $subscription_id;
 
     /**

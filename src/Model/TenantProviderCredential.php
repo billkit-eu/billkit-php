@@ -20,14 +20,29 @@ final class TenantProviderCredential extends BillKitObject
     public const MODE_LIVE = 'live';
     public const MODE_TEST = 'test';
 
+    /**
+     * The mode whose provider key was replaced.
+     */
     public readonly ?string $mode;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * The payment provider whose key was replaced.
+     */
     public readonly ?string $provider;
 
+    /**
+     * When the key was replaced, in Unix seconds.
+     */
     public readonly ?int $rotated_at;
 
+    /**
+     * Id of your account, a UUID.
+     */
     public readonly ?string $tenant_id;
 
     /**

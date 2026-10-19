@@ -28,28 +28,65 @@ final class CouponValidation extends BillKitObject
     public const REASON_COUPON_CURRENCY_MISMATCH = 'coupon_currency_mismatch';
     public const REASON_COUPON_BELOW_MINIMUM = 'coupon_below_minimum';
 
+    /**
+     * Amount off in minor units of currency when discount_type is fixed_amount; else null.
+     */
     public readonly ?int $amount_off_cents;
 
+    /**
+     * The code checked, trimmed and uppercased.
+     */
     public readonly ?string $code;
 
+    /**
+     * Id of the matching coupon. Null when no coupon has this code.
+     */
     public readonly ?string $coupon_id;
 
+    /**
+     * The coupon's currency. Null for a percent coupon with no minimum, which applies in any
+     * currency.
+     */
     public readonly ?string $currency;
 
+    /**
+     * What the coupon takes off amount_cents. Null unless valid is true and amount_cents was sent.
+     */
     public readonly ?int $discount_cents;
 
+    /**
+     * percent or fixed_amount. Null when no coupon has this code.
+     */
     public readonly ?string $discount_type;
 
+    /**
+     * once, repeating or forever. Null when no coupon has this code.
+     */
     public readonly ?string $duration;
 
+    /**
+     * amount_cents after the discount. Null unless valid is true and amount_cents was sent.
+     */
     public readonly ?int $final_charge_cents;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Percent off when discount_type is percent; else null.
+     */
     public readonly ?float $percent_off;
 
+    /**
+     * Why the code cannot be used. Null when valid is true.
+     */
     public readonly ?string $reason;
 
+    /**
+     * Whether the code can be redeemed for the charge described.
+     */
     public readonly ?bool $valid;
 
     /**

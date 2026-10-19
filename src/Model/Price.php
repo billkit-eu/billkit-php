@@ -44,59 +44,140 @@ final class Price extends BillKitObject
 
     protected const MAP_FIELDS = ['metadata'];
 
+    /**
+     * Whether the price can be used for new checkouts. False once archived.
+     */
     public readonly ?bool $active;
 
+    /**
+     * Amount in minor units of currency: charged each period on a licensed price, the per-unit rate
+     * on a metered one. With a decimal rate this is that rate rounded, and can be 0. 0 on a tiered
+     * price.
+     */
     public readonly ?int $amount_cents;
 
+    /**
+     * per_unit multiplies one rate by the quantity; tiered prices it by tiers.
+     */
     public readonly ?string $billing_scheme;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Three-letter ISO 4217 currency code, uppercase.
+     */
     public readonly ?string $currency;
 
+    /**
+     * Unique identifier for the price, prefixed price_.
+     */
     public readonly ?string $id;
 
+    /**
+     * How often the price is charged.
+     */
     public readonly ?string $interval;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
     /**
+     * Key-value pairs attached to the price.
+     *
      * @var array<string, string>|null
      */
     public readonly ?array $metadata;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
     /**
+     * Payment methods offered at checkout for this price. When payment_methods_from_account is true
+     * this is every method your account has not switched off, and a checkout offers the ones among
+     * them that you have on in Mollie.
+     *
      * @var list<string>|null
      */
     public readonly ?array $payment_methods;
 
+    /**
+     * True when the price follows your account's payment methods, false when it has its own list.
+     * Send payment_methods: null on an update to make it follow your account again.
+     */
+    public readonly ?bool $payment_methods_from_account;
+
+    /**
+     * The product this price belongs to.
+     */
     public readonly ?string $product_id;
 
+    /**
+     * Name of the product this price belongs to.
+     */
     public readonly ?string $product_name;
 
+    /**
+     * What a cancellation refunds against the most recent charge.
+     */
     public readonly ?string $refund_on_cancel;
 
+    /**
+     * Refund window for the first charge, in days. 0 means not refundable; null means the default
+     * (7 days monthly, 30 yearly).
+     */
     public readonly ?int $refund_window_initial_days;
 
+    /**
+     * Refund window for renewal charges, in days. 0 means not refundable; null means the default of
+     * 3 days.
+     */
     public readonly ?int $refund_window_renewal_days;
 
+    /**
+     * Whether amount_cents includes VAT (inclusive) or has it added on top (exclusive). unspecified
+     * follows the tax rate for the customer's country, and is inclusive when there is none.
+     */
     public readonly ?string $tax_behavior;
 
     /**
+     * The pricing bands. Null on a per-unit price.
+     *
      * @var list<PriceTier>|null
      */
     public readonly ?array $tiers;
 
+    /**
+     * How tiers price a quantity: graduated or volume. Null on a per-unit price.
+     */
     public readonly ?string $tiers_mode;
 
+    /**
+     * Length of the free trial a new subscription starts with, in days.
+     */
     public readonly ?int $trial_days;
 
+    /**
+     * Amount in minor units charged at checkout to set up the payment mandate, during a trial and
+     * on a metered price.
+     */
     public readonly ?int $trial_verification_cents;
 
+    /**
+     * The per-unit rate actually charged, in minor units, as a decimal string: the declared decimal
+     * rate, or amount_cents written as an integer. Do not parse it into a float.
+     */
     public readonly ?string $unit_amount_decimal;
 
+    /**
+     * licensed charges amount_cents every period; metered bills reported usage.
+     */
     public readonly ?string $usage_type;
 
     /**
@@ -116,6 +197,7 @@ final class Price extends BillKitObject
         $this->metadata = self::asStringMap($this->raw('metadata'));
         $this->object = self::asString($this->raw('object'));
         $this->payment_methods = self::asStringList($this->raw('payment_methods'));
+        $this->payment_methods_from_account = self::asBool($this->raw('payment_methods_from_account'));
         $this->product_id = self::asString($this->raw('product_id'));
         $this->product_name = self::asString($this->raw('product_name'));
         $this->refund_on_cancel = self::asString($this->raw('refund_on_cancel'));

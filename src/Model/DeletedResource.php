@@ -16,10 +16,19 @@ use BillKit\BillKitObject;
  */
 final class DeletedResource extends BillKitObject
 {
+    /**
+     * Always true.
+     */
     public readonly ?bool $deleted;
 
+    /**
+     * Id of the deleted object.
+     */
     public readonly ?string $id;
 
+    /**
+     * Type of the deleted object, such as customer.
+     */
     public readonly ?string $object;
 
     /**

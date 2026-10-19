@@ -24,28 +24,66 @@ final class WebhookDelivery extends BillKitObject
     public const STATUS_DELIVERED = 'delivered';
     public const STATUS_FAILED = 'failed';
 
+    /**
+     * How many delivery attempts have been made, redeliveries included.
+     */
     public readonly ?int $attempt_count;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * When your receiver accepted the event, in Unix seconds, or null if it has not.
+     */
     public readonly ?int $delivered_at;
 
+    /**
+     * Id of the webhook endpoint it is delivered to.
+     */
     public readonly ?string $endpoint_id;
 
+    /**
+     * Id of the event being delivered.
+     */
     public readonly ?string $event_id;
 
+    /**
+     * Unique identifier for the delivery, beginning whd_.
+     */
     public readonly ?string $id;
 
+    /**
+     * Why the latest attempt failed without a response, such as a timeout or connection error, or
+     * why it was not sent. Null otherwise.
+     */
     public readonly ?string $last_error;
 
+    /**
+     * The first 2048 characters of your receiver's latest response body, or null if there was none.
+     */
     public readonly ?string $last_response_body_excerpt;
 
+    /**
+     * HTTP status your receiver returned on the latest attempt, or null if it gave no response.
+     */
     public readonly ?int $last_response_code;
 
+    /**
+     * When the next attempt is due, in Unix seconds. On a delivered or failed delivery, when the
+     * last attempt was scheduled.
+     */
     public readonly ?int $next_attempt_at;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * pending while attempts continue, delivered after a 2xx response, failed once it gave up.
+     */
     public readonly ?string $status;
 
     /**

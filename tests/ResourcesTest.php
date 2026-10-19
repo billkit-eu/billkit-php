@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BillKit\Tests;
 
+use BillKit\Model\ExpandedPrice;
 use BillKit\Model\PurgedResource;
 use BillKit\Tests\Support\MockHttpClient;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -887,6 +888,69 @@ final class ResourcesTest extends BillKitTestCase
             ['vat_number' => 'NL123456789B01'],
             $this->bodyArray($http->lastRequest()),
         );
+    }
+
+    public function testPriceCreateWithoutPaymentMethodsSendsNoKey(): void
+    {
+        $http = (new MockHttpClient())->stage(200, [
+            'id' => 'price_1',
+            'object' => 'price',
+            'payment_methods' => ['creditcard', 'ideal'],
+            'payment_methods_from_account' => true,
+        ]);
+        $price = $this->makeClient($http)->prices->create([
+            'product_id' => 'prod_1',
+            'amount_cents' => 1000,
+            'currency' => 'EUR',
+            'interval' => 'month',
+        ]);
+
+        // No client-side default: an absent list is what makes the price
+        // follow the account's payment methods.
+        self::assertArrayNotHasKey('payment_methods', $this->bodyArray($http->lastRequest()));
+        self::assertTrue($price->payment_methods_from_account);
+        self::assertTrue($price['payment_methods_from_account']);
+    }
+
+    public function testPriceUpdateFollowAccountSendsJsonNull(): void
+    {
+        $http = (new MockHttpClient())->stage(200, [
+            'id' => 'price_1',
+            'object' => 'price',
+            'payment_methods_from_account' => true,
+        ]);
+        $price = $this->makeClient($http)->prices->update('price_1', ['follow_account_payment_methods' => true]);
+
+        self::assertSame('{"payment_methods":null}', (string) $http->lastRequest()->getBody());
+        self::assertTrue($price->payment_methods_from_account);
+    }
+
+    public function testPriceUpdateNullPaymentMethodsStillMeansNotGiven(): void
+    {
+        $http = (new MockHttpClient())->stage(200, ['id' => 'price_1', 'object' => 'price']);
+        $this->makeClient($http)->prices->update('price_1', ['payment_methods' => null, 'active' => true]);
+
+        self::assertSame('{"active":true}', (string) $http->lastRequest()->getBody());
+    }
+
+    public function testPriceUpdateRefusesAListAndFollowAccountTogether(): void
+    {
+        $http = new MockHttpClient();
+        $this->expectException(\InvalidArgumentException::class);
+        $this->makeClient($http)->prices->update('price_1', [
+            'payment_methods' => ['creditcard'],
+            'follow_account_payment_methods' => true,
+        ]);
+    }
+
+    public function testExpandedPriceCarriesPaymentMethodsFromAccount(): void
+    {
+        $price = ExpandedPrice::constructFrom([
+            'id' => 'price_1',
+            'object' => 'price.summary',
+            'payment_methods_from_account' => false,
+        ]);
+        self::assertFalse($price->payment_methods_from_account);
     }
 
     public function testPriceUpdateCarriesEveryForwardLookingField(): void

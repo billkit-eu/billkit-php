@@ -40,37 +40,88 @@ final class ExpandedPrice extends BillKitObject
     public const USAGE_TYPE_LICENSED = 'licensed';
     public const USAGE_TYPE_METERED = 'metered';
 
+    /**
+     * Whether the price is on sale. An inactive price cannot be used for new checkouts.
+     */
     public readonly ?bool $active;
 
+    /**
+     * Amount per interval, or per unit on a metered price, in minor units of currency. Rounded on a
+     * metered price with a rate below one minor unit; 0 on a tiered price.
+     */
     public readonly ?int $amount_cents;
 
+    /**
+     * per_unit charges amount_cents per unit; tiered prices by the price's tiers.
+     */
     public readonly ?string $billing_scheme;
 
+    /**
+     * Three-letter ISO 4217 currency code, uppercase.
+     */
     public readonly ?string $currency;
 
+    /**
+     * Unique identifier for the price, prefixed price_.
+     */
     public readonly ?string $id;
 
+    /**
+     * Billing interval: month or year.
+     */
     public readonly ?string $interval;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
     /**
+     * Payment methods the price allows at checkout. A given checkout may offer fewer, depending on
+     * your provider account and the buyer's country.
+     *
      * @var list<string>|null
      */
     public readonly ?array $payment_methods;
 
+    /**
+     * True when the price follows your account's payment methods, false when it has its own list.
+     */
+    public readonly ?bool $payment_methods_from_account;
+
+    /**
+     * Id of the product the price belongs to.
+     */
     public readonly ?string $product_id;
 
+    /**
+     * Name of that product.
+     */
     public readonly ?string $product_name;
 
+    /**
+     * Whether amount_cents includes VAT (inclusive), excludes it (exclusive) or is unspecified.
+     */
     public readonly ?string $tax_behavior;
 
+    /**
+     * graduated or volume on a tiered price. Null otherwise.
+     */
     public readonly ?string $tiers_mode;
 
+    /**
+     * Days of free trial before the first charge, 0 for none.
+     */
     public readonly ?int $trial_days;
 
+    /**
+     * The per-unit rate actually charged, in minor units of currency, as a decimal string.
+     */
     public readonly ?string $unit_amount_decimal;
 
+    /**
+     * licensed bills a fixed amount each period; metered bills the usage reported.
+     */
     public readonly ?string $usage_type;
 
     /**
@@ -87,6 +138,7 @@ final class ExpandedPrice extends BillKitObject
         $this->interval = self::asString($this->raw('interval'));
         $this->object = self::asString($this->raw('object'));
         $this->payment_methods = self::asStringList($this->raw('payment_methods'));
+        $this->payment_methods_from_account = self::asBool($this->raw('payment_methods_from_account'));
         $this->product_id = self::asString($this->raw('product_id'));
         $this->product_name = self::asString($this->raw('product_name'));
         $this->tax_behavior = self::asString($this->raw('tax_behavior'));

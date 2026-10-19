@@ -16,16 +16,34 @@ final class TestClock extends BillKitObject
 {
     public const OBJECT_NAME = 'test_clock';
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * The clock's current time, in Unix seconds. Attached customers are billed as of this time.
+     */
     public readonly ?int $frozen_time;
 
+    /**
+     * Unique identifier for the test clock, prefixed tc_.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * A label for the clock, or null.
+     */
     public readonly ?string $name;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
     /**

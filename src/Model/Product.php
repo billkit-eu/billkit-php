@@ -24,43 +24,88 @@ final class Product extends BillKitObject
 
     protected const MAP_FIELDS = ['metadata'];
 
+    /**
+     * Whether the product is on sale. False once archived.
+     */
     public readonly ?bool $active;
 
+    /**
+     * Whether a buyer may enter a coupon code at checkout for this product's prices.
+     */
     public readonly ?bool $allow_promotion_codes;
 
+    /**
+     * When the product was archived, in Unix seconds. Null while it is active.
+     */
     public readonly ?int $archived_at;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * The default price. Null unless the request asked for expand=default_price, or when none is
+     * set.
+     */
     public readonly ?ExpandedPrice $default_price;
 
+    /**
+     * The price the billing portal offers on its interval. Set to the first price created under the
+     * product; null when none is set.
+     */
     public readonly ?string $default_price_id;
 
+    /**
+     * Longer description of the product, or null.
+     */
     public readonly ?string $description;
 
+    /**
+     * Unique identifier for the product, prefixed prod_.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
     /**
+     * Feature lines listed in the billing portal's plan picker, or null.
+     *
      * @var list<string>|null
      */
     public readonly ?array $marketing_features;
 
     /**
+     * Key-value pairs attached to the product.
+     *
      * @var array<string, string>|null
      */
     public readonly ?array $metadata;
 
+    /**
+     * The product's name, shown to customers.
+     */
     public readonly ?string $name;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
     /**
+     * The product's prices, archived ones included, active first then newest. Null unless the
+     * request asked for expand=prices.
+     *
      * @var list<ExpandedPrice>|null
      */
     public readonly ?array $prices;
 
+    /**
+     * Subscriber and revenue figures. Null unless the request asked for expand=stats.
+     */
     public readonly ?ProductStats $stats;
 
     /**

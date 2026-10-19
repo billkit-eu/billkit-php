@@ -20,12 +20,25 @@ final class InvoiceEmail extends BillKitObject
 {
     public const OBJECT_NAME = 'invoice.email';
 
+    /**
+     * The invoice that was emailed.
+     */
     public readonly ?string $invoice_id;
 
+    /**
+     * String representing the object's type. Always invoice.email.
+     */
     public readonly ?string $object;
 
+    /**
+     * The address the email was sent to: the one recorded on the invoice, which can differ from the
+     * customer's current email.
+     */
     public readonly ?string $recipient;
 
+    /**
+     * Always true: the email was queued. Delivery is best effort and not confirmed.
+     */
     public readonly ?bool $sent;
 
     /**

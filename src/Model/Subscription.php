@@ -38,34 +38,82 @@ final class Subscription extends BillKitObject
         'refund_eligibility' => RefundEligibilityView::class,
     ];
 
+    /**
+     * Whether the subscription has been set to end at current_period_end instead of renewing.
+     */
     public readonly ?bool $cancel_at_period_end;
 
+    /**
+     * When the subscription ended, in Unix seconds. Null unless status is canceled.
+     */
     public readonly ?int $canceled_at;
 
+    /**
+     * Why the subscription ended, set by BillKit. Null unless status is canceled.
+     */
     public readonly ?string $cancellation_reason;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * End of the current billing period, in Unix seconds: the next renewal date, or the trial end
+     * while trialing. Null until the first period begins.
+     */
     public readonly ?int $current_period_end;
 
+    /**
+     * Start of the current billing period, in Unix seconds. Null until the first period begins.
+     */
     public readonly ?int $current_period_start;
 
+    /**
+     * Summary of the customer. Null unless the request asked for expand=customer.
+     */
     public readonly ?ExpandedCustomer $customer;
 
+    /**
+     * Id of the customer the subscription bills.
+     */
     public readonly ?string $customer_id;
 
+    /**
+     * The coupon applied to future charges. Null when none is.
+     */
     public readonly ?SubscriptionDiscount $discount;
 
+    /**
+     * Number of failed-payment notifications sent since the last successful charge. Reset to 0 when
+     * a charge succeeds.
+     */
     public readonly ?int $dunning_attempts_notified;
 
+    /**
+     * When the last failed-payment notification was sent, in Unix seconds. Null if none has been
+     * sent since the last successful charge.
+     */
     public readonly ?int $dunning_last_notified_at;
 
+    /**
+     * Unique identifier for the subscription, prefixed sub_.
+     */
     public readonly ?string $id;
 
+    /**
+     * When that payment settled, in Unix seconds. Null if no payment has.
+     */
     public readonly ?int $last_payment_at;
 
+    /**
+     * Id of the most recent payment that settled for this subscription. Null if none has.
+     */
     public readonly ?string $last_payment_id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
     /**
@@ -83,16 +131,39 @@ final class Subscription extends BillKitObject
      */
     public readonly ?int $next_charge_amount_cents;
 
+    /**
+     * When BillKit will retry a failed renewal, in Unix seconds. Null when no retry is scheduled:
+     * no renewal has failed, or the payment method is unusable, the decline forbids retrying or the
+     * retries are spent, so the customer has to act.
+     */
     public readonly ?int $next_payment_attempt;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Number of payments that have settled for this subscription. A trial's verification charge
+     * counts as one.
+     */
     public readonly ?int $payment_count;
 
+    /**
+     * The payment method the next renewal charges. Null when there is none yet, as on an imported
+     * subscription awaiting activation.
+     */
     public readonly ?SubscriptionPaymentMethod $payment_method;
 
+    /**
+     * Summary of the price and its product. Null unless the request asked for expand=price.
+     */
     public readonly ?ExpandedPrice $price;
 
+    /**
+     * Id of the price the subscription is billed at. A plan change moves it only once the prorated
+     * charge succeeds.
+     */
     public readonly ?string $price_id;
 
     /**
@@ -101,6 +172,11 @@ final class Subscription extends BillKitObject
      */
     public readonly ?RefundEligibilityView $refund_eligibility;
 
+    /**
+     * What happens at the end of the current period: auto_renew renews it; paused and canceling do
+     * not renew, so access ends at current_period_end unless the subscription is resumed or
+     * reactivated; stopped means it will not renew again.
+     */
     public readonly ?string $renewal_state;
 
     /**
@@ -110,10 +186,21 @@ final class Subscription extends BillKitObject
      */
     public readonly ?bool $serves_customer;
 
+    /**
+     * Where the subscription stands with its payments. A paused subscription stays active; read
+     * renewal_state for pausing and scheduled cancellation.
+     */
     public readonly ?string $status;
 
+    /**
+     * When the free trial ends or ended, in Unix seconds, and the first paid period starts. Null if
+     * the subscription had no trial.
+     */
     public readonly ?int $trial_end;
 
+    /**
+     * When the free trial began, in Unix seconds. Null if the subscription had no trial.
+     */
     public readonly ?int $trial_start;
 
     /**

@@ -16,10 +16,20 @@ use BillKit\BillKitObject;
  */
 final class PriceTier extends BillKitObject
 {
+    /**
+     * Amount in minor units charged once when the quantity reaches this band, or null.
+     */
     public readonly ?int $flat_amount_cents;
 
+    /**
+     * Per-unit rate for this band in minor units, as a decimal string. "0" when the band has no
+     * per-unit rate.
+     */
     public readonly ?string $unit_amount_decimal;
 
+    /**
+     * Inclusive upper bound of this band, in units. Null on the open-ended last band.
+     */
     public readonly ?int $up_to;
 
     /**

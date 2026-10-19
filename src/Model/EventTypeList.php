@@ -19,12 +19,20 @@ final class EventTypeList extends BillKitObject
     public const OBJECT_NAME = 'event_type_list';
 
     /**
+     * Every event type BillKit sends, such as customer.created.
+     *
      * @var list<string>|null
      */
     public readonly ?array $data;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * The value to put in enabled_events to receive every event type, including future ones.
+     */
     public readonly ?string $wildcard;
 
     /**

@@ -18,32 +18,77 @@ final class UsageSummary extends BillKitObject
 {
     public const OBJECT_NAME = 'usage_summary';
 
+    /**
+     * Three-letter ISO 4217 currency code of the price, uppercase.
+     */
     public readonly ?string $currency;
 
+    /**
+     * What the close would charge, VAT included, in minor units of currency.
+     */
     public readonly ?int $gross_cents;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * The smallest amount the provider will charge, in minor units of currency.
+     */
     public readonly ?int $minimum_charge_cents;
 
+    /**
+     * What the pending usage prices to before VAT, in minor units of currency.
+     */
     public readonly ?int $net_cents;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Id of an earlier invoiced cycle that is still unsettled. No charge for this period is
+     * attempted while one is open. Null if none is.
+     */
     public readonly ?string $open_invoice_id;
 
+    /**
+     * Units reported, not yet invoiced and not written off.
+     */
     public readonly ?int $pending_quantity;
 
+    /**
+     * Number of usage records making up pending_quantity.
+     */
     public readonly ?int $pending_record_count;
 
+    /**
+     * End of the subscription's current period, when the next close bills, in Unix seconds. Null if
+     * it has none.
+     */
     public readonly ?int $period_end;
 
+    /**
+     * Start of the subscription's current period, in Unix seconds. Null if it has none.
+     */
     public readonly ?int $period_start;
 
+    /**
+     * Id of the metered subscription summarized.
+     */
     public readonly ?string $subscription_id;
 
+    /**
+     * VAT on that amount, in minor units of currency.
+     */
     public readonly ?int $tax_cents;
 
+    /**
+     * Whether the next close would charge. False when there is no usage or gross_cents is under
+     * minimum_charge_cents; the usage then rolls into the next period and is not lost.
+     */
     public readonly ?bool $will_charge;
 
     /**

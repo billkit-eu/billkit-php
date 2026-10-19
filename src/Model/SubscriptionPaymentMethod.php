@@ -23,12 +23,24 @@ final class SubscriptionPaymentMethod extends BillKitObject
     public const TYPE_DIRECTDEBIT = 'directdebit';
     public const TYPE_PAYPAL = 'paypal';
 
+    /**
+     * Card brand as the provider reports it. Null for a non-card mandate or when not reported.
+     */
     public readonly ?string $brand;
 
+    /**
+     * Card expiry month, 1 to 12. Null for a non-card mandate or when not reported.
+     */
     public readonly ?int $exp_month;
 
+    /**
+     * Card expiry year, four digits. Null for a non-card mandate or when not reported.
+     */
     public readonly ?int $exp_year;
 
+    /**
+     * Last four digits of the card. Null for a non-card mandate or when not reported.
+     */
     public readonly ?string $last4;
 
     /**

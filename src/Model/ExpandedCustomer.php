@@ -18,14 +18,29 @@ final class ExpandedCustomer extends BillKitObject
 {
     public const OBJECT_NAME = 'customer.summary';
 
+    /**
+     * The customer's two-letter ISO 3166-1 country code. Null if not known.
+     */
     public readonly ?string $country_code;
 
+    /**
+     * The customer's email address. Null if none is set.
+     */
     public readonly ?string $email;
 
+    /**
+     * Unique identifier for the customer, prefixed cus_.
+     */
     public readonly ?string $id;
 
+    /**
+     * The customer's name. Null if none is set.
+     */
     public readonly ?string $name;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
     /**

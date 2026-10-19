@@ -26,28 +26,65 @@ final class DunningNotification extends BillKitObject
     public const PAYMENT_METHOD_APPLEPAY = 'applepay';
     public const PAYMENT_METHOD_PAYPAL = 'paypal';
 
+    /**
+     * Amount of the failed charge, in minor units of currency.
+     */
     public readonly ?int $amount_cents;
 
+    /**
+     * How many dunning notices this subscription has had, this one included.
+     */
     public readonly ?int $attempt;
 
+    /**
+     * ISO 4217 code of the failed charge's currency.
+     */
     public readonly ?string $currency;
 
+    /**
+     * The customer's email address, or null if none is on file.
+     */
     public readonly ?string $customer_email;
 
+    /**
+     * Id of the subscription's customer.
+     */
     public readonly ?string $customer_id;
 
+    /**
+     * When the failed charge was made, in Unix seconds.
+     */
     public readonly ?int $failed_at;
 
+    /**
+     * Id of the payment that failed.
+     */
     public readonly ?string $failed_payment_id;
 
+    /**
+     * The provider's decline reason for the failed charge, or null if it gave none.
+     */
     public readonly ?string $failure_reason;
 
+    /**
+     * When BillKit will try the charge again, in Unix seconds. Null when no further automatic
+     * attempt is coming, so the customer must act.
+     */
     public readonly ?int $next_payment_attempt;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * The payment method the failed charge used, or null if not known.
+     */
     public readonly ?string $payment_method;
 
+    /**
+     * Id of the subscription whose renewal failed.
+     */
     public readonly ?string $subscription_id;
 
     /**

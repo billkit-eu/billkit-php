@@ -87,7 +87,7 @@ final class Tenant extends BaseResource
      * Set the seller identity: jurisdiction, VAT id, invoice address.
      *
      * `country_code` is required on every call. The address fields and
-     * `registration_number` are partial-update and take `null` as a value: leave
+     * `registration_number` and `legal_name` are partial-update and take `null` as a value: leave
      * a key out to keep it, pass `null` to clear it. `vat_id` can be set once;
      * after that a different value or `null` is a 400 `vat_id_locked` and
      * nothing is written. Changes apply from your next charge; issued documents
@@ -109,7 +109,7 @@ final class Tenant extends BaseResource
             $params,
             $opts,
             TenantBillingProfile::class,
-            ['vat_id', 'address_line1', 'address_line2', 'postal_code', 'city', 'registration_number'],
+            ['vat_id', 'address_line1', 'address_line2', 'postal_code', 'city', 'registration_number', 'legal_name'],
         );
     }
 

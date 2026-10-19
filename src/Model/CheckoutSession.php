@@ -31,49 +31,116 @@ final class CheckoutSession extends BillKitObject
 
     protected const MAP_FIELDS = ['metadata'];
 
+    /**
+     * Where the buyer is sent if they leave without completing.
+     */
     public readonly ?string $cancel_url;
 
+    /**
+     * Secret for mounting the embedded checkout element. Returned only in the response that creates
+     * an embedded session; null otherwise.
+     */
     public readonly ?string $client_secret;
 
+    /**
+     * Id of the coupon applied from coupon_code. Null when none was applied.
+     */
     public readonly ?string $coupon_id;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * The buyer's ISO 3166-1 alpha-2 country as known when the session completed. Null until then.
+     */
     public readonly ?string $customer_country_code;
 
+    /**
+     * The buyer's email as known when the session completed. Null until then.
+     */
     public readonly ?string $customer_email;
 
+    /**
+     * Id of the customer checking out, including one created from customer_email.
+     */
     public readonly ?string $customer_id;
 
+    /**
+     * When an open embedded session expires, in Unix seconds. Null for a hosted session.
+     */
     public readonly ?int $expires_at;
 
+    /**
+     * Unique identifier for the checkout session, prefixed cs_.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
     /**
+     * Key-value pairs set at creation. Always an object, empty when none were set.
+     *
      * @var array<string, string>|null
      */
     public readonly ?array $metadata;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Id of the first payment. Null until the session completes.
+     */
     public readonly ?string $payment_id;
 
+    /**
+     * The payment method requested, or for an embedded session the one the buyer chose. Null when
+     * none has been chosen yet.
+     */
     public readonly ?string $payment_method;
 
+    /**
+     * Id of the price the subscription is created on.
+     */
     public readonly ?string $price_id;
 
+    /**
+     * open until the first payment settles, then complete. A hosted session is expired when its
+     * payment fails; an embedded session stays open for a retry and is expired after expires_at.
+     */
     public readonly ?string $status;
 
+    /**
+     * Id of the subscription the session created. Null until the session completes.
+     */
     public readonly ?string $subscription_id;
 
+    /**
+     * Where the buyer is sent after completing the payment.
+     */
     public readonly ?string $success_url;
 
+    /**
+     * The trial length requested for this checkout, in days. Null when the price's trial_days
+     * applies.
+     */
     public readonly ?int $trial_days_override;
 
+    /**
+     * hosted or embedded, as requested at creation.
+     */
     public readonly ?string $ui_mode;
 
+    /**
+     * The payment page to redirect the buyer to. Null for an embedded session until the element
+     * confirms a payment that needs one.
+     */
     public readonly ?string $url;
 
     /**

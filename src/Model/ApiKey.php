@@ -16,27 +16,58 @@ final class ApiKey extends BillKitObject
 {
     public const OBJECT_NAME = 'api_key';
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Unique identifier for the API key, beginning ak_.
+     */
     public readonly ?string $id;
 
+    /**
+     * The name given to the key, or null if it has none.
+     */
     public readonly ?string $label;
 
+    /**
+     * When the key last authenticated a request, in Unix seconds, updated at most once a minute.
+     * Null if it has never been used.
+     */
     public readonly ?int $last_used_at;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * The first 16 characters of the key, such as bk_live_ and the start of its secret, to tell
+     * keys apart.
+     */
     public readonly ?string $prefix;
 
+    /**
+     * When the key was revoked, in Unix seconds, or null if it is active.
+     */
     public readonly ?int $revoked_at;
 
     /**
+     * The scopes the key carries. * grants every scope.
+     *
      * @var list<string>|null
      */
     public readonly ?array $scopes;
 
+    /**
+     * The full key. Present only in the response that creates it; null everywhere else.
+     */
     public readonly ?string $secret;
 
     /**

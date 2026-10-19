@@ -16,36 +16,87 @@ final class CreditNote extends BillKitObject
 {
     public const OBJECT_NAME = 'credit_note';
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Three-letter ISO 4217 currency code, uppercase.
+     */
     public readonly ?string $currency;
 
+    /**
+     * The customer the credited invoice was issued to.
+     */
     public readonly ?string $customer_id;
 
+    /**
+     * Unique identifier for the credit note.
+     */
     public readonly ?string $id;
 
+    /**
+     * The invoice this credit note reverses.
+     */
     public readonly ?string $invoice_id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * The credit note number, CN-YYYY-NNNNNN: its own sequential, gapless series per account and
+     * mode, separate from invoice numbers.
+     */
     public readonly ?string $number;
 
+    /**
+     * String representing the object's type. Always credit_note.
+     */
     public readonly ?string $object;
 
+    /**
+     * The reason given on the refund that issued this credit note, if any.
+     */
     public readonly ?string $reason;
 
+    /**
+     * The refund whose settlement issued this credit note.
+     */
     public readonly ?string $refund_id;
 
+    /**
+     * Amount credited excluding tax, in minor units of currency. A positive magnitude.
+     */
     public readonly ?int $subtotal_cents;
 
+    /**
+     * VAT credited, in minor units of currency. A positive magnitude; 0 when the credited invoice
+     * carried no tax.
+     */
     public readonly ?int $tax_cents;
 
+    /**
+     * Two-letter ISO country code whose VAT treatment applied, as on the credited invoice. Null
+     * when none applied.
+     */
     public readonly ?string $tax_country_code;
 
+    /**
+     * VAT rate credited, in basis points (2100 is 21%). Null when no rate applied.
+     */
     public readonly ?int $tax_rate_basis_points;
 
+    /**
+     * True when the credited sale was reverse-charged, so no VAT is credited.
+     */
     public readonly ?bool $tax_reverse_charged;
 
+    /**
+     * Amount credited including tax, in minor units of currency: subtotal_cents plus tax_cents.
+     */
     public readonly ?int $total_cents;
 
     /**

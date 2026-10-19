@@ -44,48 +44,127 @@ final class Payment extends BillKitObject
         'subscription' => ExpandedSubscription::class,
     ];
 
+    /**
+     * Amount charged including tax, in minor units of currency.
+     */
     public readonly ?int $amount_cents;
 
+    /**
+     * Amount open chargebacks have pulled back, in minor units of currency. Already subtracted from
+     * amount_refundable_cents. Set on every read, in event payloads and in the data export.
+     */
     public readonly ?int $amount_disputed_cents;
 
+    /**
+     * Balance still refundable, in minor units of currency: the charge less refunds and open
+     * disputes, or 0 when the payment cannot be refunded. Does not apply the refund window or price
+     * policy, so a refund can still be refused. Set on every read, in event payloads and in the
+     * data export.
+     */
     public readonly ?int $amount_refundable_cents;
 
+    /**
+     * Total of this payment's pending and succeeded refunds, in minor units of currency. Set on
+     * every read, in event payloads and in the data export.
+     */
     public readonly ?int $amount_refunded_cents;
 
+    /**
+     * The Checkout session that started this charge. Null for a charge BillKit made on its own,
+     * such as a renewal.
+     */
     public readonly ?string $checkout_session_id;
 
+    /**
+     * The coupon that discounted this charge. Null when none did.
+     */
     public readonly ?string $coupon_id;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Three-letter ISO 4217 currency code, uppercase.
+     */
     public readonly ?string $currency;
 
+    /**
+     * A summary of the customer. Null unless the request asked for expand=customer.
+     */
     public readonly ?ExpandedCustomer $customer;
 
+    /**
+     * The customer who was charged.
+     */
     public readonly ?string $customer_id;
 
+    /**
+     * Amount a coupon took off this charge, including tax, in minor units of currency. amount_cents
+     * plus discount_cents is the undiscounted charge. 0 when no coupon applied.
+     */
     public readonly ?int $discount_cents;
 
+    /**
+     * Why the charge failed, as reported by the payment provider or recorded by BillKit. Null when
+     * no failure was recorded.
+     */
     public readonly ?string $failure_reason;
 
+    /**
+     * Unique identifier for the payment.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * String representing the object's type. Always payment.
+     */
     public readonly ?string $object;
 
+    /**
+     * When the charge was paid, in Unix seconds. Null until it is.
+     */
     public readonly ?int $paid_at;
 
+    /**
+     * How the charge was collected, such as creditcard, ideal or directdebit, recorded when it was
+     * made. Null when not known.
+     */
     public readonly ?string $payment_method;
 
+    /**
+     * Whether a refund would succeed now and for how much, applying the refund window and price
+     * policy. Null unless a retrieve asked for expand=refund_eligibility.
+     */
     public readonly ?RefundEligibilityView $refund_eligibility;
 
+    /**
+     * The provider's status for the charge: open, pending, authorized, paid, failed, expired or
+     * canceled.
+     */
     public readonly ?string $status;
 
+    /**
+     * A summary of the subscription. Null unless the request asked for expand=subscription, or the
+     * payment has none.
+     */
     public readonly ?ExpandedSubscription $subscription;
 
+    /**
+     * The subscription this charge was made for. Null when it is not tied to a subscription.
+     */
     public readonly ?string $subscription_id;
 
+    /**
+     * Why the charge was made: initial (first payment), renewal, plan_change, reauthorization (a
+     * new payment method) or import_activation (first charge of an imported subscription).
+     */
     public readonly ?string $type;
 
     /**

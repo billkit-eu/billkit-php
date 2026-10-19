@@ -12,7 +12,8 @@ use BillKit\BillKitObject;
 /**
  * Your billing portal branding as configured, plus what customers see. The configurable fields are
  * null when never set. `effective_business_name` and `effective_support_email` are the values the
- * portal displays, falling back to your account name and a default support address.
+ * portal displays, falling back to your account name, and to an empty string for the support
+ * address when you have not set one (the portal then shows no contact line).
  *
  * Generated from the `TenantPortalBrandingResponse` schema.
  */
@@ -25,20 +26,45 @@ final class TenantPortalBranding extends BillKitObject
         'theme' => PortalTenantTheme::class,
     ];
 
+    /**
+     * The business name you set, or null if never set.
+     */
     public readonly ?string $business_name;
 
+    /**
+     * The portal and checkout feature flags you set, or null if never set.
+     */
     public readonly ?PortalTenantCapabilities $capabilities;
 
+    /**
+     * The name the portal displays: business_name, or your account name when unset.
+     */
     public readonly ?string $effective_business_name;
 
+    /**
+     * The support address the portal displays: support_email, or the platform fallback when unset.
+     * An empty string means the portal shows no contact line.
+     */
     public readonly ?string $effective_support_email;
 
+    /**
+     * The logo URL you set, or null if never set.
+     */
     public readonly ?string $logo_url;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * The support address you set, or null if never set.
+     */
     public readonly ?string $support_email;
 
+    /**
+     * The theme you set, or null if never set.
+     */
     public readonly ?PortalTenantTheme $theme;
 
     /**

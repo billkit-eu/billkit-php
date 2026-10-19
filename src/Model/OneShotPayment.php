@@ -36,57 +36,141 @@ final class OneShotPayment extends BillKitObject
 
     protected const MAP_FIELDS = ['metadata'];
 
+    /**
+     * Gross amount charged, VAT included, in minor units of currency.
+     */
     public readonly ?int $amount_cents;
 
+    /**
+     * Amount held by open disputes, in minor units of currency, already subtracted from
+     * amount_refundable_cents. Set on every read, in webhook event payloads and in the data export.
+     */
     public readonly ?int $amount_disputed_cents;
 
+    /**
+     * Amount still refundable, in minor units of currency: 0 unless status is paid, and net of
+     * refunds and open disputes. Ignores the refund window. Set on every read, in webhook event
+     * payloads and in the data export.
+     */
     public readonly ?int $amount_refundable_cents;
 
+    /**
+     * Total of pending and succeeded refunds, in minor units of currency. Set on every read, in
+     * webhook event payloads and in the data export.
+     */
     public readonly ?int $amount_refunded_cents;
 
+    /**
+     * Where the payer is sent if they leave without paying, if set.
+     */
     public readonly ?string $cancel_url;
 
+    /**
+     * Secret for mounting the embedded payment element. Returned only by the request that creates
+     * an embedded payment; null on every read.
+     */
     public readonly ?string $client_secret;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Three-letter ISO 4217 currency code, uppercase.
+     */
     public readonly ?string $currency;
 
+    /**
+     * Id of the customer being charged.
+     */
     public readonly ?string $customer_id;
 
+    /**
+     * What is being paid for, as sent at creation.
+     */
     public readonly ?string $description;
 
+    /**
+     * When an open payment stops being payable, in Unix seconds. On an unconfirmed embedded
+     * payment, when its client_secret stops working.
+     */
     public readonly ?int $expires_at;
 
+    /**
+     * The provider's failure code for a failed payment, such as a card decline reason or a SEPA
+     * bank reason code. Null when none was given.
+     */
     public readonly ?string $failure_reason;
 
+    /**
+     * Unique identifier for the one-shot payment, prefixed osp_.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
     /**
+     * Key-value pairs set at creation. Always an object, empty when none were set.
+     *
      * @var array<string, string>|null
      */
     public readonly ?array $metadata;
 
+    /**
+     * Amount before VAT, in minor units of currency. Null when no tax was computed.
+     */
     public readonly ?int $net_cents;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * When the payment settled, in Unix seconds. Null until then.
+     */
     public readonly ?int $paid_at;
 
+    /**
+     * The payment method charged. Null on an embedded payment until the buyer confirms.
+     */
     public readonly ?string $payment_method;
 
+    /**
+     * The payment page to redirect the payer to. Null on an embedded payment.
+     */
     public readonly ?string $redirect_url;
 
+    /**
+     * open, pending or authorized before settlement; then paid, failed, expired or canceled.
+     * refunded once the full amount has been refunded.
+     */
     public readonly ?string $status;
 
+    /**
+     * Where the payer is sent after the payment.
+     */
     public readonly ?string $success_url;
 
+    /**
+     * VAT included in amount_cents, in minor units of currency. Null when no tax was computed: no
+     * customer country, or no rate for it.
+     */
     public readonly ?int $tax_cents;
 
+    /**
+     * True when a valid VAT number from another country means the customer self-accounts for VAT,
+     * so none was charged.
+     */
     public readonly ?bool $tax_reverse_charged;
 
+    /**
+     * hosted or embedded, as requested at creation.
+     */
     public readonly ?string $ui_mode;
 
     /**

@@ -28,65 +28,161 @@ final class Invoice extends BillKitObject
     protected const MAP_FIELDS = ['billing_address_at_invoice_time'];
 
     /**
+     * The billing address as invoiced. Today it carries only country_code; null when the customer
+     * had no country.
+     *
      * @var array<string, mixed>|null
      */
     public readonly ?array $billing_address_at_invoice_time;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Three-letter ISO 4217 currency code, uppercase.
+     */
     public readonly ?string $currency;
 
+    /**
+     * The customer as they are now, as a summary. Null unless the request asked for
+     * expand=customer. The *_at_invoice_time fields are what the document says.
+     */
     public readonly ?ExpandedCustomer $customer;
 
+    /**
+     * The customer's business name as invoiced. Null when none was on record at charge time.
+     */
     public readonly ?string $customer_business_name_at_invoice_time;
 
+    /**
+     * The customer's email as invoiced, copied from the charge. Not updated when the customer
+     * changes later.
+     */
     public readonly ?string $customer_email_at_invoice_time;
 
+    /**
+     * The customer this invoice was issued to.
+     */
     public readonly ?string $customer_id;
 
+    /**
+     * The customer's name as invoiced, copied from the charge. Not updated when the customer
+     * changes later.
+     */
     public readonly ?string $customer_name_at_invoice_time;
 
+    /**
+     * The customer's VAT number as invoiced, the one any reverse charge was decided against. Null
+     * when none was on record at charge time.
+     */
     public readonly ?string $customer_vat_number_at_invoice_time;
 
+    /**
+     * Amount a coupon took off the subtotal, excluding tax, in minor units of currency. 0 when no
+     * coupon applied.
+     */
     public readonly ?int $discount_cents;
 
+    /**
+     * When payment of an open metered invoice falls due, in Unix seconds. Null on an invoice issued
+     * already paid.
+     */
     public readonly ?int $due_at;
 
+    /**
+     * Unique identifier for the invoice.
+     */
     public readonly ?string $id;
 
     /**
+     * The invoice's line items, in the order printed on the document.
+     *
      * @var list<InvoiceLineItem>|null
      */
     public readonly ?array $lines;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * The invoice number, YYYY-NNNNNN: sequential and gapless per account and mode.
+     */
     public readonly ?string $number;
 
+    /**
+     * String representing the object's type. Always invoice.
+     */
     public readonly ?string $object;
 
+    /**
+     * The one-off payment this invoice documents. Set instead of payment_id for a one-off sale;
+     * null otherwise.
+     */
     public readonly ?string $one_shot_payment_id;
 
+    /**
+     * When the invoice was paid, in Unix seconds. Null until it is.
+     */
     public readonly ?int $paid_at;
 
+    /**
+     * The subscription payment this invoice documents. Null for a one-off sale, and on a metered
+     * invoice until its charge is paid.
+     */
     public readonly ?string $payment_id;
 
+    /**
+     * Always null. Download the PDF from GET /v1/invoices/{invoice_id}/pdf.
+     */
     public readonly ?string $pdf_url;
 
+    /**
+     * One of open (a metered period awaiting its charge), paid, uncollectible (collection was given
+     * up) or void.
+     */
     public readonly ?string $status;
 
+    /**
+     * The subscription this invoice bills. Null for a one-off sale.
+     */
     public readonly ?string $subscription_id;
 
+    /**
+     * Amount excluding tax and before any discount, in minor units of currency.
+     */
     public readonly ?int $subtotal_cents;
 
+    /**
+     * VAT charged, in minor units of currency. 0 when no tax applied or the charge was
+     * reverse-charged.
+     */
     public readonly ?int $tax_cents;
 
+    /**
+     * Two-letter ISO country code whose VAT treatment applied. Null when the customer had no
+     * country and no tax was computed.
+     */
     public readonly ?string $tax_country_code;
 
+    /**
+     * True when the customer held a validated VAT number in another EU country, so no VAT was
+     * charged and the customer self-accounts for it.
+     */
     public readonly ?bool $tax_reverse_charged;
 
+    /**
+     * Amount charged including tax, in minor units of currency: subtotal_cents minus discount_cents
+     * plus tax_cents.
+     */
     public readonly ?int $total_cents;
 
+    /**
+     * When the invoice was voided, in Unix seconds. Null unless status is void.
+     */
     public readonly ?int $voided_at;
 
     /**

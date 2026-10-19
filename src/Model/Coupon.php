@@ -21,6 +21,9 @@ final class Coupon extends BillKitObject
     public const DURATION_FOREVER = 'forever';
     public const DURATION_REPEATING = 'repeating';
 
+    /**
+     * Whether the code can be redeemed. false once withdrawn.
+     */
     public readonly ?bool $active;
 
     /**
@@ -29,14 +32,27 @@ final class Coupon extends BillKitObject
     public readonly ?int $amount_off_cents;
 
     /**
+     * Ids of the prices the coupon can be used with. Null or empty for any price.
+     *
      * @var list<string>|null
      */
     public readonly ?array $applies_to_price_ids;
 
+    /**
+     * The code customers enter, uppercased.
+     */
     public readonly ?string $code;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Three-letter ISO 4217 currency of amount_off_cents and min_amount_cents; the coupon applies
+     * only to prices in it. Null for a percent coupon with no minimum, which applies in any
+     * currency.
+     */
     public readonly ?string $currency;
 
     /**
@@ -44,18 +60,40 @@ final class Coupon extends BillKitObject
      */
     public readonly ?string $discount_type;
 
+    /**
+     * How long the discount applies once redeemed. once discounts the first charge; repeating every
+     * charge within duration_in_months months of the first discounted charge; forever every charge.
+     */
     public readonly ?string $duration;
 
+    /**
+     * Number of months a repeating coupon applies. Null otherwise.
+     */
     public readonly ?int $duration_in_months;
 
+    /**
+     * Unique identifier for the coupon, prefixed coup_.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * Maximum number of redemptions. Null for no limit.
+     */
     public readonly ?int $max_redemptions;
 
+    /**
+     * Minimum charge, before the discount, in minor units of currency. Null for no minimum.
+     */
     public readonly ?int $min_amount_cents;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
     /**
@@ -64,8 +102,14 @@ final class Coupon extends BillKitObject
      */
     public readonly ?float $percent_off;
 
+    /**
+     * Last time the coupon can be redeemed, in Unix seconds. Null for no deadline.
+     */
     public readonly ?int $redeem_by;
 
+    /**
+     * Number of times the coupon has been redeemed.
+     */
     public readonly ?int $redemptions_count;
 
     /**

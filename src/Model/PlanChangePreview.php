@@ -18,28 +18,70 @@ final class PlanChangePreview extends BillKitObject
     public const REFUSAL_REASON_RENEWAL_IMMINENT = 'renewal_imminent';
     public const REFUSAL_REASON_DOWNGRADE_NOT_SUPPORTED = 'downgrade_not_supported';
 
+    /**
+     * Total that would be charged now, VAT included, in minor units of currency: charge_net_cents
+     * plus charge_tax_cents. Not chargeable when refused is true.
+     */
     public readonly ?int $charge_cents;
 
+    /**
+     * The charge before VAT, in minor units of currency: one period of the target price, net of VAT
+     * and of any coupon that carries onto it, less credit_cents.
+     */
     public readonly ?int $charge_net_cents;
 
+    /**
+     * VAT on charge_net_cents, in minor units of currency.
+     */
     public readonly ?int $charge_tax_cents;
 
+    /**
+     * Credit for the unused part of the current period, before VAT, in minor units of currency: the
+     * unused share of what the period was actually paid.
+     */
     public readonly ?int $credit_cents;
 
+    /**
+     * Three-letter ISO 4217 currency code, uppercase.
+     */
     public readonly ?string $currency;
 
+    /**
+     * Where the new period would end, in Unix seconds: one interval of the target price after
+     * proration_at.
+     */
     public readonly ?int $new_period_end;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * The instant the quote values the change at, in Unix seconds.
+     */
     public readonly ?int $proration_at;
 
+    /**
+     * Why the change would be refused: renewal_imminent when the charge would be under the minimum
+     * because the renewal is close (wait for it), downgrade_not_supported when the credit exceeds
+     * the target price. Null when refused is false.
+     */
     public readonly ?string $refusal_reason;
 
+    /**
+     * Whether the change would be refused if requested now. See refusal_reason.
+     */
     public readonly ?bool $refused;
 
+    /**
+     * The target price's amount_cents as listed, before any coupon, in minor units of currency.
+     */
     public readonly ?int $target_price_cents;
 
+    /**
+     * Id of the price the quote is for.
+     */
     public readonly ?string $target_price_id;
 
     /**

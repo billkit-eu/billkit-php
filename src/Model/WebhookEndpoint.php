@@ -18,31 +18,70 @@ final class WebhookEndpoint extends BillKitObject
     public const STATUS_ENABLED = 'enabled';
     public const STATUS_DISABLED = 'disabled';
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * The note given to the endpoint, or null.
+     */
     public readonly ?string $description;
 
     /**
+     * The event types sent to this endpoint. * means every event.
+     *
      * @var list<string>|null
      */
     public readonly ?array $enabled_events;
 
+    /**
+     * Unique identifier for the webhook endpoint, beginning we_.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Fingerprint of the secret the last rotation replaced, or null if the secret was never
+     * rotated.
+     */
     public readonly ?string $previous_secret_fingerprint;
 
+    /**
+     * When the previous secret stops signing deliveries, in Unix seconds: 24 hours after the
+     * rotation. Until then each delivery is signed with both secrets. Null if never rotated.
+     */
     public readonly ?int $previous_secret_retired_at;
 
+    /**
+     * The signing secret, beginning bkwhsec_. Present only in the responses that create the
+     * endpoint or rotate its secret; null everywhere else.
+     */
     public readonly ?string $secret;
 
+    /**
+     * First 12 hex characters of the SHA-256 of the current signing secret, to tell secrets apart
+     * without revealing them.
+     */
     public readonly ?string $secret_fingerprint;
 
+    /**
+     * enabled if the endpoint receives events, disabled if it does not.
+     */
     public readonly ?string $status;
 
+    /**
+     * The URL BillKit sends events to.
+     */
     public readonly ?string $url;
 
     /**

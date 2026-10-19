@@ -18,21 +18,44 @@ final class ProviderPayload extends BillKitObject
 
     protected const MAP_FIELDS = ['payload'];
 
+    /**
+     * Whether the provider's record could be fetched. When false, payload is null and
+     * unavailable_reason says why.
+     */
     public readonly ?bool $available;
 
+    /**
+     * String representing the object's type. Always payment.provider_payload.
+     */
     public readonly ?string $object;
 
     /**
+     * The provider's record of the charge, verbatim and unmapped. Its shape is the provider's and
+     * can change; read it as a diagnostic. Null when available is false.
+     *
      * @var array<string, mixed>|null
      */
     public readonly ?array $payload;
 
+    /**
+     * The payment provider that holds the charge, such as mollie.
+     */
     public readonly ?string $provider;
 
+    /**
+     * The provider's id for the charge.
+     */
     public readonly ?string $provider_payment_id;
 
+    /**
+     * True when the payment's customer was purged: payload then keeps only amounts, statuses,
+     * timestamps and identifiers, with personal fields removed.
+     */
     public readonly ?bool $redacted;
 
+    /**
+     * Why the record could not be fetched, as a sentence. Null when available is true.
+     */
     public readonly ?string $unavailable_reason;
 
     /**

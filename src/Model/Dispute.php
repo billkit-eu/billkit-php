@@ -18,30 +18,74 @@ final class Dispute extends BillKitObject
     public const STATUS_OPEN = 'open';
     public const STATUS_WON = 'won';
 
+    /**
+     * Amount the chargeback pulled back, in minor units of currency.
+     */
     public readonly ?int $amount_cents;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Three-letter ISO 4217 currency code, uppercase.
+     */
     public readonly ?string $currency;
 
+    /**
+     * Unique identifier for the dispute.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * String representing the object's type. Always dispute.
+     */
     public readonly ?string $object;
 
+    /**
+     * The one-off payment the chargeback was opened against. Null when it is against a subscription
+     * payment.
+     */
     public readonly ?string $one_shot_payment_id;
 
+    /**
+     * The subscription payment the chargeback was opened against. Null when it is against a one-off
+     * payment.
+     */
     public readonly ?string $payment_id;
 
+    /**
+     * The payment provider's id for the chargeback.
+     */
     public readonly ?string $provider_chargeback_id;
 
+    /**
+     * The reason the provider reported for the chargeback, such as Fraudulent. Null when none was
+     * given.
+     */
     public readonly ?string $reason;
 
+    /**
+     * When the chargeback was reversed at the provider, in Unix seconds. Null while the dispute is
+     * open.
+     */
     public readonly ?int $reversed_at;
 
+    /**
+     * open while the funds are withdrawn; won once the chargeback is reversed and the funds return.
+     * There is no lost state: a chargeback that stands stays open.
+     */
     public readonly ?string $status;
 
+    /**
+     * The subscription behind payment_id. Null for a one-off payment.
+     */
     public readonly ?string $subscription_id;
 
     /**

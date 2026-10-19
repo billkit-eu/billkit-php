@@ -13,8 +13,8 @@ use BillKit\BillKitObject;
  * Your own business identity, used for VAT decisions and printed on invoices. `country_code` is
  * what you have stored, or null if you never set it. `effective_country_code` is the country the
  * next charge will use: the stored value, or a platform default when you have none. `vat_id` is
- * your own VAT registration number and has no default. The address fields and `registration_number`
- * are printed on your invoices.
+ * your own VAT registration number and has no default. `legal_name`, the address fields and
+ * `registration_number` are printed on your invoices.
  *
  * Generated from the `TenantBillingProfileResponse` schema.
  */
@@ -22,24 +22,60 @@ final class TenantBillingProfile extends BillKitObject
 {
     public const OBJECT_NAME = 'tenant_billing_profile';
 
+    /**
+     * First line of your address on invoices, or null.
+     */
     public readonly ?string $address_line1;
 
+    /**
+     * Second line of your address on invoices, or null.
+     */
     public readonly ?string $address_line2;
 
+    /**
+     * City of your address on invoices, or null.
+     */
     public readonly ?string $city;
 
+    /**
+     * Your business's country as stored, an ISO 3166-1 alpha-2 code, or null if never set.
+     */
     public readonly ?string $country_code;
 
+    /**
+     * The country the next charge uses for VAT: country_code, or the platform default when unset.
+     */
     public readonly ?string $effective_country_code;
 
+    /**
+     * Your business's registered legal name, printed on invoices, or null. BillKit's own invoices
+     * to you are issued to this name.
+     */
+    public readonly ?string $legal_name;
+
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Postal code of your address on invoices, or null.
+     */
     public readonly ?string $postal_code;
 
+    /**
+     * Your company registration number, such as a chamber of commerce number, printed on invoices.
+     */
     public readonly ?string $registration_number;
 
+    /**
+     * Id of your account, a UUID.
+     */
     public readonly ?string $tenant_id;
 
+    /**
+     * Your own VAT registration number, or null if not set.
+     */
     public readonly ?string $vat_id;
 
     /**
@@ -53,6 +89,7 @@ final class TenantBillingProfile extends BillKitObject
         $this->city = self::asString($this->raw('city'));
         $this->country_code = self::asString($this->raw('country_code'));
         $this->effective_country_code = self::asString($this->raw('effective_country_code'));
+        $this->legal_name = self::asString($this->raw('legal_name'));
         $this->object = self::asString($this->raw('object'));
         $this->postal_code = self::asString($this->raw('postal_code'));
         $this->registration_number = self::asString($this->raw('registration_number'));

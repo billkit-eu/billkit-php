@@ -16,22 +16,53 @@ final class InvoiceLineItem extends BillKitObject
 {
     public const OBJECT_NAME = 'invoice_line_item';
 
+    /**
+     * The line's amount excluding tax, in minor units of currency. Negative on a credit line, such
+     * as unused time credited back from a previous plan.
+     */
     public readonly ?int $amount_cents;
 
+    /**
+     * Three-letter ISO 4217 currency code, uppercase.
+     */
     public readonly ?string $currency;
 
+    /**
+     * What the line bills, as printed on the invoice: the plan or product name, or a credit's
+     * label.
+     */
     public readonly ?string $description;
 
+    /**
+     * Unique identifier for the line item.
+     */
     public readonly ?string $id;
 
+    /**
+     * String representing the object's type. Always invoice_line_item.
+     */
     public readonly ?string $object;
 
+    /**
+     * End of the billing period this line covers, in Unix seconds. Null when the line buys no
+     * period, such as a one-off sale.
+     */
     public readonly ?int $period_end;
 
+    /**
+     * Start of the billing period this line covers, in Unix seconds. Null when the line buys no
+     * period, such as a one-off sale.
+     */
     public readonly ?int $period_start;
 
+    /**
+     * Units billed on this line: 1 for a fixed charge, the period's total usage for a metered line.
+     */
     public readonly ?int $quantity;
 
+    /**
+     * VAT rate applied to the line, in basis points (2100 is 21%). Null when no rate was recorded.
+     */
     public readonly ?int $tax_rate_basis_points;
 
     /**

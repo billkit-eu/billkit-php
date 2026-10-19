@@ -53,6 +53,11 @@ final class AuditLog extends BillKitObject
     public const ACTION_TENANT_DOMAIN_SET = 'tenant.domain_set';
     public const ACTION_TENANT_DOMAIN_CHECKED = 'tenant.domain_checked';
     public const ACTION_TENANT_DOMAIN_REMOVED = 'tenant.domain_removed';
+    public const ACTION_TENANT_TEST_MODE_EMAIL_ENABLED = 'tenant.test_mode_email_enabled';
+    public const ACTION_TENANT_TEST_MODE_EMAIL_DISABLED = 'tenant.test_mode_email_disabled';
+    public const ACTION_TENANT_INVOICE_PDF_ATTACH_ENABLED = 'tenant.invoice_pdf_attach_enabled';
+    public const ACTION_TENANT_INVOICE_PDF_ATTACH_DISABLED = 'tenant.invoice_pdf_attach_disabled';
+    public const ACTION_TENANT_PAYMENT_METHODS_UPDATED = 'tenant.payment_methods_updated';
     public const ACTION_TENANT_DOMAIN_EMAIL_ENABLED = 'tenant.domain_email_enabled';
     public const ACTION_TENANT_DOMAIN_EMAIL_DISABLED = 'tenant.domain_email_disabled';
     public const ACTION_TENANT_DOMAIN_PORTAL_ENABLED = 'tenant.domain_portal_enabled';
@@ -102,31 +107,68 @@ final class AuditLog extends BillKitObject
 
     protected const MAP_FIELDS = ['metadata'];
 
+    /**
+     * What was done, such as customer.created.
+     */
     public readonly ?string $action;
 
+    /**
+     * Id of the actor, such as the API key's ak_ id or the operator's id. May be null when BillKit
+     * acted on its own.
+     */
     public readonly ?string $actor_id;
 
+    /**
+     * What performed the action, such as api_key, operator or portal_session, or system when
+     * BillKit acted on its own.
+     */
     public readonly ?string $actor_type;
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Unique identifier for the audit log entry, beginning al_.
+     */
     public readonly ?string $id;
 
+    /**
+     * Client IP address of the request that performed the action, or null if there was no request.
+     */
     public readonly ?string $ip_address;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
     /**
+     * Details recorded with the action. Their keys depend on the action.
+     *
      * @var array<string, mixed>|null
      */
     public readonly ?array $metadata;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Id of the object acted on, or null if the action has no single object.
+     */
     public readonly ?string $resource_id;
 
+    /**
+     * Type of the object acted on, such as customer, or null if the action has no single object.
+     */
     public readonly ?string $resource_type;
 
+    /**
+     * User-Agent header of the request that performed the action, or null if there was none.
+     */
     public readonly ?string $user_agent;
 
     /**

@@ -23,30 +23,55 @@ final class TenantCapabilities extends BillKitObject
     public const OBJECT_NAME = 'tenant_capabilities';
 
     /**
+     * ISO 4217 codes, upper case, of the currencies your BillKit account accepts prices in.
+     *
      * @var list<string>|null
      */
     public readonly ?array $allowed_currencies;
 
     /**
+     * ISO 4217 codes of the currencies your provider account in this mode supports.
+     *
      * @var list<string>|null
      */
     public readonly ?array $enabled_currencies;
 
     /**
+     * Payment methods enabled on your provider account in this mode, such as ideal or creditcard.
+     *
      * @var list<string>|null
      */
     public readonly ?array $enabled_methods;
 
+    /**
+     * True if these are the live-mode capabilities, false for test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * True once any payment provider credential is stored for your account, in either mode.
+     */
     public readonly ?bool $mollie_connected;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * When the provider lists were last refreshed, in Unix seconds. Null until the first refresh.
+     */
     public readonly ?int $provider_capabilities_refreshed_at;
 
+    /**
+     * True once your provider account in this mode reports at least one currency that is also in
+     * allowed_currencies.
+     */
     public readonly ?bool $provider_currencies_verified;
 
+    /**
+     * Id of your account, a UUID.
+     */
     public readonly ?string $tenant_id;
 
     /**

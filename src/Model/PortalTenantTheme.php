@@ -17,26 +17,68 @@ final class PortalTenantTheme extends BillKitObject
     public const PALETTE_STUDIO = 'studio';
     public const PALETTE_BLANK = 'blank';
 
+    /**
+     * CSS font-family for headings, with the same rules as font.
+     */
     public readonly ?string $display;
 
+    /**
+     * CSS font-family list for body text, such as Inter, sans-serif. The portal ignores a value
+     * containing anything but letters, digits, spaces, commas, quotes, underscores and hyphens.
+     */
     public readonly ?string $font;
 
+    /**
+     * Text colour on primary. Black or white, whichever is legible, when unset. A CSS colour: hex,
+     * rgb(), hsl() or a colour name. The portal ignores any other value.
+     */
     public readonly ?string $on_primary;
 
+    /**
+     * Base look the brand colours are layered over: studio (BillKit's default) or blank, a plain
+     * canvas. Null uses studio.
+     */
     public readonly ?string $palette;
 
+    /**
+     * Brand colour for buttons and highlights. A CSS colour: hex, rgb(), hsl() or a colour name.
+     * The portal ignores any other value.
+     */
     public readonly ?string $primary;
 
+    /**
+     * Light brand tint, used as a background. Derived from primary when unset. A CSS colour: hex,
+     * rgb(), hsl() or a colour name. The portal ignores any other value.
+     */
     public readonly ?string $primary_100;
 
+    /**
+     * Lightest brand tint, used as a background. Derived from primary when unset. A CSS colour:
+     * hex, rgb(), hsl() or a colour name. The portal ignores any other value.
+     */
     public readonly ?string $primary_50;
 
+    /**
+     * Brand colour used as text, such as links. Derived from primary for legibility when unset. A
+     * CSS colour: hex, rgb(), hsl() or a colour name. The portal ignores any other value.
+     */
     public readonly ?string $primary_600;
 
+    /**
+     * Corner radius in pixels. The portal ignores a value above 128.
+     */
     public readonly ?int $radius;
 
+    /**
+     * Light end of the gradient on the subscription card. A CSS colour: hex, rgb(), hsl() or a
+     * colour name. The portal ignores any other value.
+     */
     public readonly ?string $stub_a;
 
+    /**
+     * Dark end of the gradient on the subscription card. A CSS colour: hex, rgb(), hsl() or a
+     * colour name. The portal ignores any other value.
+     */
     public readonly ?string $stub_b;
 
     /**

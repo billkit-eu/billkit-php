@@ -20,26 +20,60 @@ final class UpcomingInvoice extends BillKitObject
 {
     public const OBJECT_NAME = 'upcoming_invoice';
 
+    /**
+     * The gross amount the charge will collect, tax included, in minor units of currency.
+     */
     public readonly ?int $amount_due_cents;
 
+    /**
+     * Id of the coupon discounting this charge, or null if none.
+     */
     public readonly ?string $coupon_id;
 
+    /**
+     * ISO 4217 code of the charge's currency.
+     */
     public readonly ?string $currency;
 
+    /**
+     * Id of the subscription's customer.
+     */
     public readonly ?string $customer_id;
 
+    /**
+     * Id of the usage invoice the debit will collect, when a metered SEPA period closes. Null for a
+     * licensed renewal, which has no invoice until the charge settles.
+     */
     public readonly ?string $invoice_id;
 
+    /**
+     * When the charge will be attempted, in Unix seconds.
+     */
     public readonly ?int $next_payment_attempt;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Start of the period this charge pays for, in Unix seconds, or null if not known.
+     */
     public readonly ?int $period_start;
 
+    /**
+     * Id of the price being charged.
+     */
     public readonly ?string $price_id;
 
+    /**
+     * Id of the subscription being renewed.
+     */
     public readonly ?string $subscription_id;
 
+    /**
+     * The VAT included in amount_due_cents, in minor units of currency.
+     */
     public readonly ?int $tax_cents;
 
     /**

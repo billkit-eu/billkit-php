@@ -16,24 +16,56 @@ final class BillingPortalSession extends BillKitObject
 {
     public const OBJECT_NAME = 'billing_portal.session';
 
+    /**
+     * Time at which the object was created, in Unix seconds.
+     */
     public readonly ?int $created;
 
+    /**
+     * Id of the customer the subscription belongs to.
+     */
     public readonly ?string $customer_id;
 
+    /**
+     * When the session expires regardless of use, in Unix seconds. It also expires earlier after a
+     * period without use.
+     */
     public readonly ?int $expires_at;
 
+    /**
+     * Unique identifier for the portal session, prefixed bps_.
+     */
     public readonly ?string $id;
 
+    /**
+     * True if the object exists in live mode, false if it exists in test mode.
+     */
     public readonly ?bool $livemode;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Where the portal sends the customer when they leave it.
+     */
     public readonly ?string $return_url;
 
+    /**
+     * Id of the subscription the session covers. Always set today; nullable for future session
+     * types.
+     */
     public readonly ?string $subscription_id;
 
+    /**
+     * The session credential. Returned only in this response and never again; do not store it.
+     */
     public readonly ?string $token;
 
+    /**
+     * The portal link to send the customer to. It carries the token, so treat it as a secret.
+     */
     public readonly ?string $url;
 
     /**

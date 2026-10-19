@@ -21,12 +21,26 @@ final class CustomerStatsInfo extends BillKitObject
 {
     public const OBJECT_NAME = 'customer.stats';
 
+    /**
+     * Currency of lifetime_cents, or null when there is nothing to report or the charges span more
+     * than one.
+     */
     public readonly ?string $currency;
 
+    /**
+     * Paid charges minus succeeded refunds, in minor units of currency, across subscription and
+     * one-off payments.
+     */
     public readonly ?int $lifetime_cents;
 
+    /**
+     * String representing the object's type.
+     */
     public readonly ?string $object;
 
+    /**
+     * Number of the customer's active and trialing subscriptions.
+     */
     public readonly ?int $subscription_count;
 
     /**

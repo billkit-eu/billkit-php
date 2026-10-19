@@ -430,6 +430,12 @@ value. Every other `null` is stripped, because the API refuses a null on a
 field it cannot clear. Your own `vat_id` can be set once; changing or clearing
 it afterwards is a `400 vat_id_locked`.
 
+A price's `payment_methods` is stripped when `null` too, as it was in 1.0. A
+price created without it follows the account's payment methods (the response
+says `payment_methods_from_account: true`); to put a price with its own list
+back on the account's, send `'follow_account_payment_methods' => true` to
+`prices->update()`.
+
 ```php
 $client->customers->setVatNumber($id, ['vat_number' => null]);       // deregistered
 $client->products->update($productId, ['default_price_id' => null]); // portal falls back to the newest price

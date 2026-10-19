@@ -18,12 +18,24 @@ use BillKit\BillKitObject;
  */
 final class PurgedResource extends BillKitObject
 {
+    /**
+     * Always true.
+     */
     public readonly ?bool $deleted;
 
+    /**
+     * Id of the purged object.
+     */
     public readonly ?string $id;
 
+    /**
+     * Type of the purged object, such as customer.
+     */
     public readonly ?string $object;
 
+    /**
+     * Always true: the object's personal data was erased as well.
+     */
     public readonly ?bool $purged;
 
     /**

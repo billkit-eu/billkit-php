@@ -14,20 +14,49 @@ use BillKit\BillKitObject;
  */
 final class PortalTenantCapabilities extends BillKitObject
 {
+    /**
+     * Whether the embedded checkout element shows its own header with your logo, name, product and
+     * amount. Defaults to true.
+     */
     public readonly ?bool $checkout_header;
 
+    /**
+     * Whether customers can enter a coupon code in the portal. Defaults to false; the code also
+     * needs a product that allows promotion codes.
+     */
     public readonly ?bool $coupons;
 
+    /**
+     * Whether customers can change their country in the portal. Your own API and console updates
+     * are not affected. Defaults to true.
+     */
     public readonly ?bool $customer_country_editable;
 
+    /**
+     * Whether customers can change their VAT number in the portal. Your own API and console updates
+     * are not affected. Defaults to true.
+     */
     public readonly ?bool $customer_vat_number_editable;
 
+    /**
+     * Whether customers can switch billing interval in the portal. When false, only prices on the
+     * subscription's current interval are offered. Defaults to true.
+     */
     public readonly ?bool $cycle_enabled;
 
+    /**
+     * Whether the portal offers invoice PDF downloads. Defaults to true.
+     */
     public readonly ?bool $invoice_pdf;
 
+    /**
+     * Whether the portal and invoice PDFs show a Powered by BillKit line. Defaults to true.
+     */
     public readonly ?bool $powered_by;
 
+    /**
+     * Whether the portal lists the product's marketing_features. Defaults to true.
+     */
     public readonly ?bool $show_features;
 
     /**
