@@ -18,12 +18,15 @@ use BillKit\Model\CheckoutSession;
 use BillKit\Model\Coupon;
 use BillKit\Model\Customer;
 use BillKit\Model\CustomerCreatedEvent;
+use BillKit\Model\CustomerUpdatedEvent;
+use BillKit\Model\Event;
 use BillKit\Model\OneShotPayment;
 use BillKit\Model\Payment;
 use BillKit\Model\Price;
 use BillKit\Model\Product;
 use BillKit\Model\Subscription;
 use BillKit\Model\SubscriptionUpdatedEvent;
+use BillKit\Transport;
 use BillKit\Webhooks;
 use PHPUnit\Framework\TestCase;
 
@@ -81,6 +84,10 @@ final class IntegrationTest extends TestCase
         'routes.api_keys',
         'routes.event_types',
         'routes.tenant_billing_profile',
+        'routes.ping',
+        'events.stream_live',
+        'events.stream_resume',
+        'events.stream_refused',
         'pagination.has_more',
         'pagination.auto_iter',
         'idempotency.replay',
@@ -1576,6 +1583,190 @@ final class IntegrationTest extends TestCase
         $page = $c->events->all(['type' => $wanted, 'limit' => 100]);
         foreach ($page['data'] as $event) {
             self::assertContains($event['type'], $wanted);
+        }
+    }
+
+    // ── routes.ping ──────────────────────────────────────────────────
+
+    public function testRoutesPing(): void
+    {
+        $tenant = $this->tenant();
+        $ping = $this->client()->ping();
+        self::assertSame('ping', $ping->object);
+        self::assertSame('test', $ping->mode);
+        self::assertSame($tenant['tenant_id'], $ping->tenant_id);
+
+        // The one route that needs no scope: a key narrowed to products
+        // answers it as readily as a full-access one.
+        $scoped = $this->client(IntegrationHarness::mintScopedKey($tenant['api_key'], ['products:read']));
+        self::assertSame($tenant['tenant_id'], $scoped->ping()->tenant_id);
+
+        $this->expectException(AuthenticationException::class);
+        $this->client('bk_test_0000000000000000000000')->ping();
+    }
+
+    // ── events.stream ────────────────────────────────────────────────
+
+    /**
+     * A client on its own tenant whose event stream cannot outlive
+     * `$seconds`. The live stream sends a keep-alive every 15 s, so an event
+     * that never comes would otherwise hold the suite for the server's hour.
+     * The stall clock is shortened to 2 s (a reconnect from the same cursor,
+     * which loses nothing) and the sleep between reconnects throws once the
+     * deadline has passed.
+     *
+     * @return array{0: BillKitClient, 1: string} the client and its API key
+     */
+    private function streamClient(float $seconds = 25.0): array
+    {
+        $key = IntegrationHarness::provisionTenant('php-sdk-stream')['api_key'];
+        $client = $this->client($key);
+        $transport = (new \ReflectionProperty(BillKitClient::class, 'transport'))->getValue($client);
+        self::assertInstanceOf(Transport::class, $transport);
+        $deadline = microtime(true) + $seconds;
+        $transport->tuneStream(2.0, 30.0, static function (float $ms) use ($deadline): void {
+            if (microtime(true) > $deadline) {
+                throw new \RuntimeException('events.stream test deadline passed');
+            }
+            usleep((int) round(min($ms, 1000.0) * 1000));
+        });
+
+        return [$client, $key];
+    }
+
+    /** Create a customer from another process, after `$delaySeconds`. */
+    private static function createCustomerLater(string $apiKey, string $email, float $delaySeconds): mixed
+    {
+        $code = <<<'PHP'
+            usleep((int) (getenv('BK_DELAY') * 1000000));
+            $ch = curl_init(getenv('BK_URL') . '/v1/customers');
+            curl_setopt_array($ch, [
+                CURLOPT_POST => true,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_HTTPHEADER => [
+                    'Authorization: Bearer ' . getenv('BK_KEY'),
+                    'Content-Type: application/json',
+                    'Idempotency-Key: ' . getenv('BK_IDEM'),
+                ],
+                CURLOPT_POSTFIELDS => json_encode(['email' => getenv('BK_EMAIL')]),
+                CURLOPT_TIMEOUT => 20,
+            ]);
+            echo curl_exec($ch);
+            PHP;
+        $process = proc_open(
+            [PHP_BINARY, '-r', $code],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+            null,
+            [
+                'BK_URL' => IntegrationHarness::baseUrl(),
+                'BK_KEY' => $apiKey,
+                'BK_EMAIL' => $email,
+                'BK_DELAY' => (string) $delaySeconds,
+                'BK_IDEM' => IntegrationHarness::idemKey(),
+            ] + getenv(),
+        );
+        self::assertIsResource($process);
+
+        return $process;
+    }
+
+    public function testEventsStreamLive(): void
+    {
+        [$c, $key] = $this->streamClient();
+        // Two, so "from now" is tested: seeding from the OLDEST event instead
+        // of the newest would replay the second one.
+        $before = $c->customers->create(['email' => 'before-' . IntegrationHarness::idemKey() . '@sdk-it.example.com']);
+        $alsoBefore = $c->customers->create(['email' => 'before2-' . IntegrationHarness::idemKey() . '@sdk-it.example.com']);
+        $email = 'live-' . IntegrationHarness::idemKey() . '@sdk-it.example.com';
+
+        // PHP cannot create the customer while the loop below is blocked on
+        // the socket, so another process does it once the stream is open.
+        $process = self::createCustomerLater($key, $email, 1.5);
+        $got = null;
+        try {
+            foreach ($c->events->stream(['type' => ['customer.created']]) as $event) {
+                // The customer created before the stream started is never
+                // sent: with no cursor the stream starts from now.
+                self::assertNotSame($before->id, $event->data['id'] ?? null);
+                self::assertNotSame($alsoBefore->id, $event->data['id'] ?? null);
+                if (($event->data['email'] ?? null) === $email) {
+                    $got = $event;
+
+                    break;
+                }
+            }
+        } finally {
+            proc_close($process);
+        }
+
+        self::assertInstanceOf(CustomerCreatedEvent::class, $got);
+        self::assertStringStartsWith('evt_', (string) $got->id);
+        self::assertTrue($got->has('previous_attributes'));
+        self::assertNull($got->previous_attributes);
+    }
+
+    public function testEventsStreamResume(): void
+    {
+        [$c] = $this->streamClient();
+        $first = $c->customers->create(['email' => 'resume-a-' . IntegrationHarness::idemKey() . '@sdk-it.example.com']);
+        $c->customers->update($first->id, ['name' => 'Ada']);
+        $second = $c->customers->create(['email' => 'resume-b-' . IntegrationHarness::idemKey() . '@sdk-it.example.com']);
+
+        $cursor = null;
+        foreach ($c->events->all(['type' => 'customer.created', 'limit' => 100])['data'] as $event) {
+            if (($event->data['id'] ?? null) === $first->id) {
+                $cursor = $event->id;
+            }
+        }
+        self::assertIsString($cursor);
+
+        // Everything after the cursor, in order, before the stream goes live.
+        $order = [];
+        foreach ($c->events->stream(['starting_after' => $cursor]) as $event) {
+            $order[] = [$event->type, $event->data['id'] ?? null];
+            if ($event->type === 'customer.created' && ($event->data['id'] ?? null) === $second->id) {
+                break;
+            }
+        }
+        $ours = array_values(array_filter(
+            $order,
+            static fn (array $e): bool => \in_array($e[1], [$first->id, $second->id], true),
+        ));
+        self::assertSame([['customer.updated', $first->id], ['customer.created', $second->id]], $ours);
+
+        // The same cursor under a filter: the update, never the creation.
+        $filtered = null;
+        foreach ($c->events->stream(['starting_after' => $cursor, 'type' => ['customer.updated']]) as $event) {
+            $filtered = $event;
+
+            break;
+        }
+        self::assertInstanceOf(CustomerUpdatedEvent::class, $filtered);
+        self::assertSame($first->id, $filtered->data['id'] ?? null);
+    }
+
+    public function testEventsStreamRefused(): void
+    {
+        [$c] = $this->streamClient();
+
+        foreach ([
+            'type' => ['type' => ['customer.subscription.updated']],
+            'starting_after' => ['starting_after' => 'evt_doesnotexist0000000000'],
+        ] as $param => $params) {
+            try {
+                foreach ($c->events->stream($params) as $_) {
+                    self::fail("no event expected for a refused {$param}");
+                }
+                self::fail("expected InvalidRequestException on {$param}");
+            } catch (InvalidRequestException $err) {
+                self::assertSame($param, $err->param);
+            }
+        }
+
+        $this->expectException(AuthenticationException::class);
+        foreach ($this->client('bk_test_0000000000000000000000')->events->stream() as $_) {
+            self::fail('no event expected for an unknown key');
         }
     }
 

@@ -38,6 +38,7 @@ final class Registry
         'one_shot_payment' => OneShotPayment::class,
         'payment' => Payment::class,
         'payment.provider_payload' => ProviderPayload::class,
+        'ping' => Ping::class,
         'plan_change_preview' => PlanChangePreview::class,
         'price' => Price::class,
         'price.summary' => ExpandedPrice::class,

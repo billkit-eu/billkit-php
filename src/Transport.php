@@ -7,6 +7,9 @@ namespace BillKit;
 use BillKit\Exception\ApiConnectionException;
 use BillKit\Exception\ApiException;
 use BillKit\Exception\ApiTimeoutException;
+use BillKit\Internal\CurlStreamConnection;
+use BillKit\Internal\PsrStreamConnection;
+use BillKit\Internal\StreamConnection;
 use BillKit\Model\RequestMaps;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
@@ -83,11 +86,37 @@ final class Transport
      */
     private const MAX_REDIRECTS = 5;
 
+    /** How much of a 2xx that is not an event stream is kept on the exception. */
+    private const NON_STREAM_BODY_BYTES = 4096;
+
+    /** How long reading that body for the exception may wait on silence. */
+    private const NON_STREAM_READ_SECONDS = 2.0;
+
     private readonly string $baseUrl;
     private readonly RetryPolicy $retryPolicy;
     private readonly LoggerInterface $logger;
 
     private ?\CurlHandle $curlHandle = null;
+
+    /**
+     * Silence, in seconds, after which an open event stream is a dead socket:
+     * three of the server's 15-second keep-alives missed.
+     */
+    private float $streamStallSeconds = 45.0;
+
+    /** How long a stream connection must last before reconnect backoff resets. */
+    private float $streamStableSeconds = 30.0;
+
+    /** @var \Closure(float): void|null */
+    private ?\Closure $sleeper = null;
+
+    /**
+     * Extra curl options applied last to every bundled-curl request: a test
+     * seam (routing through a local proxy). Empty in production.
+     *
+     * @var array<int, mixed>
+     */
+    private array $curlOptions = [];
 
     public function __construct(
         private readonly string $apiKey,
@@ -217,8 +246,126 @@ final class Transport
         ?RequestOptions $opts = null,
     ): array {
         [$status, $headers, $raw] = $this->perform($method, $path, $query, $body, $opts ?? RequestOptions::parse([]));
+        \assert(is_string($raw));
 
         return $this->decodeSuccess($status, $headers, $raw);
+    }
+
+    /**
+     * Open a long-lived response body to read incrementally (the event stream).
+     *
+     * The same retry loop, error mapping and logging as {@see self::request()};
+     * only the 2xx body differs: it comes back open, as a
+     * {@see StreamConnection}, rather than read to its end. The response
+     * headers are bounded by the call's timeout and nothing after them is.
+     *
+     * @internal
+     *
+     * @param array<string, mixed>  $query
+     * @param array<string, string> $headers sent after the caller's, so they win
+     * @param int|null              $maxAttempts overrides the policy and `max_retries`
+     */
+    public function openStream(
+        string $path,
+        array $query,
+        RequestOptions $opts,
+        array $headers = [],
+        ?int $maxAttempts = null,
+    ): StreamConnection {
+        [$status, $respHeaders, $conn] = $this->perform('GET', $path, $query, null, $opts, stream: true, extraHeaders: $headers, maxAttempts: $maxAttempts);
+        \assert($conn instanceof StreamConnection);
+
+        // A 2xx that is not an event stream is something answering in the
+        // API's place: a captive portal, a baseUrl pointing at a website, a
+        // proxy's page. Read as a stream it yields no frames, ends, and is
+        // reconnected to forever, so it is refused here, as the JSON routes
+        // refuse a 2xx that is not JSON.
+        $contentType = strtolower(trim($respHeaders['content-type'] ?? ''));
+        if (!str_starts_with($contentType, 'text/event-stream')) {
+            $body = '';
+            try {
+                while (strlen($body) < self::NON_STREAM_BODY_BYTES
+                    && ($chunk = $conn->read(self::NON_STREAM_READ_SECONDS)) !== null) {
+                    $body .= $chunk;
+                }
+            } catch (\Exception) {
+                // Best effort: the body is only kept for the exception.
+            } finally {
+                $conn->close();
+            }
+
+            throw new ApiException(
+                "BillKit API answered HTTP {$status} on the event stream with "
+                . ($contentType === '' ? 'no content type' : "content type {$contentType}")
+                . ' rather than text/event-stream. Check that baseUrl points at the BillKit API'
+                . ' and that no proxy is answering in its place.',
+                $status,
+                requestId: $respHeaders['x-request-id'] ?? $respHeaders['request-id'] ?? null,
+                headers: $respHeaders,
+                httpBody: substr($body, 0, self::NON_STREAM_BODY_BYTES),
+            );
+        }
+
+        return $conn;
+    }
+
+    /**
+     * @internal
+     */
+    public function logger(): LoggerInterface
+    {
+        return $this->logger;
+    }
+
+    /**
+     * The retry policy one call runs on: the client's, with the call's
+     * `max_retries` applied.
+     *
+     * @internal
+     */
+    public function policyFor(RequestOptions $opts): RetryPolicy
+    {
+        return $opts->maxRetries === null
+            ? $this->retryPolicy
+            : $this->retryPolicy->withMaxAttempts($opts->maxRetries + 1);
+    }
+
+    /**
+     * @internal
+     *
+     * @return array{0: float, 1: float} stall seconds, stable seconds
+     */
+    public function streamTuning(): array
+    {
+        return [$this->streamStallSeconds, $this->streamStableSeconds];
+    }
+
+    /**
+     * A test seam: shrink the stream's clocks and replace the sleep between
+     * attempts so the reconnect paths run in milliseconds.
+     *
+     * @internal
+     *
+     * @param (\Closure(float): void)|null $sleeper receives milliseconds
+     */
+    public function tuneStream(float $stallSeconds, float $stableSeconds, ?\Closure $sleeper = null): void
+    {
+        $this->streamStallSeconds = $stallSeconds;
+        $this->streamStableSeconds = $stableSeconds;
+        $this->sleeper = $sleeper;
+    }
+
+    /**
+     * A test seam: curl options applied after the SDK's own on every
+     * bundled-curl request, stream or not.
+     *
+     * @internal
+     *
+     * @param array<int, mixed> $options
+     */
+    public function withCurlOptions(array $options): void
+    {
+        $this->curlOptions = $options;
     }
 
     /**
@@ -227,7 +374,10 @@ final class Transport
      * @param array<string, mixed>      $query
      * @param array<string, mixed>|null $body
      *
-     * @return array{0: int, 1: array<string, string>, 2: string} status, lowercased headers, body
+     * @param array<string, string>     $extraHeaders sent after the caller's `headers` option
+     *
+     * @return array{0: int, 1: array<string, string>, 2: string|StreamConnection} status, lowercased
+     *                                                                            headers, body (open on a 2xx stream)
      */
     private function perform(
         string $method,
@@ -236,6 +386,9 @@ final class Transport
         ?array $body,
         RequestOptions $opts,
         bool $followRedirects = false,
+        bool $stream = false,
+        array $extraHeaders = [],
+        ?int $maxAttempts = null,
     ): array {
         $url = $this->buildUrl($path, $query);
         // Query-free; see logSafeUrl(). Never log $url itself.
@@ -244,11 +397,12 @@ final class Transport
         // logical call carries the same key, which is what lets a retried
         // POST replay instead of charging twice.
         $idem = $this->autoIdempotencyKey($method, $opts->idempotencyKey);
-        $headers = $this->buildHeaders($method, $body !== null, $idem, $opts->headers);
+        $headers = $this->buildHeaders($method, $body !== null, $idem, array_merge($opts->headers, $extraHeaders));
         $timeoutMs = self::toMs($opts->timeout ?? $this->timeout);
-        $policy = $opts->maxRetries === null
-            ? $this->retryPolicy
-            : $this->retryPolicy->withMaxAttempts($opts->maxRetries + 1);
+        $policy = $this->policyFor($opts);
+        if ($maxAttempts !== null) {
+            $policy = $policy->withMaxAttempts($maxAttempts);
+        }
         $encoded = $body !== null ? self::encodeBody($method, $path, $body) : null;
 
         $lastError = null;
@@ -261,7 +415,9 @@ final class Transport
             ]);
             $startedAt = microtime(true);
             try {
-                [$status, $respHeaders, $respBody] = $this->send($method, $url, $headers, $encoded, $timeoutMs, $followRedirects);
+                [$status, $respHeaders, $respBody] = $stream
+                    ? $this->sendStream($url, $headers, $timeoutMs)
+                    : $this->send($method, $url, $headers, $encoded, $timeoutMs, $followRedirects);
             } catch (ApiConnectionException $err) {
                 $lastError = $err;
                 if (!$policy->shouldRetry(null, $attempt)) {
@@ -291,6 +447,7 @@ final class Transport
             if ($status >= 200 && $status < 300) {
                 return [$status, $respHeaders, $respBody];
             }
+            \assert(is_string($respBody));
 
             $errorBody = $this->tryDecode($respBody);
             $retryAfterMs = $this->parseRetryAfterMs($respHeaders['retry-after'] ?? null);
@@ -349,7 +506,42 @@ final class Transport
      */
     public function requestBytes(string $method, string $path, ?RequestOptions $opts = null): string
     {
-        return $this->perform($method, $path, [], null, $opts ?? RequestOptions::parse([]), followRedirects: true)[2];
+        $raw = $this->perform($method, $path, [], null, $opts ?? RequestOptions::parse([]), followRedirects: true)[2];
+        \assert(is_string($raw));
+
+        return $raw;
+    }
+
+    /**
+     * One attempt at opening a stream. A 2xx comes back open; anything else
+     * comes back as its body, read in full, for the error mapping.
+     *
+     * @param array<string, string> $headers
+     *
+     * @return array{0: int, 1: array<string, string>, 2: string|StreamConnection}
+     */
+    private function sendStream(string $url, array $headers, int $timeoutMs): array
+    {
+        if ($this->httpClient !== null) {
+            return $this->psrRoundTrip('GET', $url, $headers, null, stream: true);
+        }
+        $conn = CurlStreamConnection::open(
+            $url,
+            $this->headerLines($headers),
+            min(self::toMs(self::DEFAULT_CONNECT_TIMEOUT), $timeoutMs),
+            $timeoutMs / 1000,
+            static fn (string $message): string => self::stripQueryStrings($message),
+            $this->curlOptions,
+        );
+        $status = $conn->status();
+        if ($status >= 200 && $status < 300) {
+            return [$status, $conn->headers(), $conn];
+        }
+        try {
+            return [$status, $conn->headers(), $conn->readAll($timeoutMs / 1000)];
+        } finally {
+            $conn->close();
+        }
     }
 
     /**
@@ -415,7 +607,19 @@ final class Transport
             CURLOPT_UNRESTRICTED_AUTH => false,
             CURLOPT_MAXREDIRS => self::MAX_REDIRECTS,
             CURLOPT_HTTPHEADER => $this->headerLines($headers),
+            // The proxy's CONNECT reply is not the API's response; see
+            // CurlStreamConnection.
+            CURLOPT_SUPPRESS_CONNECT_HEADERS => true,
             CURLOPT_HEADERFUNCTION => static function ($_ch, string $line) use (&$respHeaders): int {
+                // Each status line starts a new header block: a CONNECT
+                // reply, a 100 Continue, a redirect hop. Only the last
+                // block describes the response returned, so request ids and
+                // Retry-After are never read off an earlier one.
+                if (preg_match('~^HTTP/[\d.]+\s+\d{3}~', $line) === 1) {
+                    $respHeaders = [];
+
+                    return strlen($line);
+                }
                 $idx = strpos($line, ':');
                 if ($idx !== false) {
                     $key = strtolower(trim(substr($line, 0, $idx)));
@@ -427,6 +631,9 @@ final class Transport
         ]);
         if ($body !== null) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
+        }
+        if ($this->curlOptions !== []) {
+            curl_setopt_array($ch, $this->curlOptions);
         }
 
         $raw = curl_exec($ch);
@@ -502,9 +709,9 @@ final class Transport
      *
      * @param array<string, string> $headers
      *
-     * @return array{0: int, 1: array<string, string>, 2: string}
+     * @return ($stream is true ? array{0: int, 1: array<string, string>, 2: string|StreamConnection} : array{0: int, 1: array<string, string>, 2: string})
      */
-    private function psrRoundTrip(string $method, string $url, array $headers, ?string $body): array
+    private function psrRoundTrip(string $method, string $url, array $headers, ?string $body, bool $stream = false): array
     {
         $client = $this->httpClient;
         $requestFactory = $this->requestFactory;
@@ -552,7 +759,12 @@ final class Transport
             $respHeaders[strtolower($key)] = implode(', ', $values);
         }
 
-        return [$response->getStatusCode(), $respHeaders, (string) $response->getBody()];
+        $status = $response->getStatusCode();
+        if ($stream && $status >= 200 && $status < 300) {
+            return [$status, $respHeaders, new PsrStreamConnection($response->getBody())];
+        }
+
+        return [$status, $respHeaders, (string) $response->getBody()];
     }
 
     /**
@@ -564,7 +776,7 @@ final class Transport
      * do. Keeping the two builders separate makes that a visible choice
      * rather than an accident waiting for someone to "simplify" it.
      */
-    private function logSafeUrl(string $path): string
+    public function logSafeUrl(string $path): string
     {
         $normalised = str_starts_with($path, '/') ? $path : '/' . $path;
 
@@ -584,7 +796,7 @@ final class Transport
      * Only the query is dropped; scheme, host and path are what make the
      * message diagnosable, and none of them carry tenant data.
      */
-    private static function stripQueryStrings(string $message): string
+    public static function stripQueryStrings(string $message): string
     {
         $sanitised = preg_replace(
             '~(https?://[^\s\'"<>]*?)\?[^\s\'"<>]*~i',
@@ -822,9 +1034,17 @@ final class Transport
         return $normalised;
     }
 
-    private function sleepMs(float $ms): void
+    /**
+     * @internal
+     */
+    public function sleepMs(float $ms): void
     {
         if ($ms <= 0) {
+            return;
+        }
+        if ($this->sleeper !== null) {
+            ($this->sleeper)($ms);
+
             return;
         }
         usleep((int) round($ms * 1000));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BillKit;
 
+use BillKit\Model\Ping;
 use BillKit\Resource\ApiKeys;
 use BillKit\Resource\AuditLogs;
 use BillKit\Resource\BillingPortalSessions;
@@ -135,6 +136,35 @@ final class BillKitClient
         $this->payments = new Payments($this->transport);
         $this->billingPortalSessions = new BillingPortalSessions($this->transport);
         $this->testClocks = new TestClocks($this->transport);
+    }
+
+    /**
+     * Check that the key works, and see which account and mode it resolves to.
+     *
+     *     $ping = $client->ping();
+     *     $ping->mode;      // 'test' or 'live'
+     *     $ping->tenant_id; // the account the key belongs to
+     *
+     * Nothing is written and nothing is charged. It is the one route that
+     * needs no scope, so a key narrowed to a single resource answers here as
+     * readily as a full-access one: the right start-up check for any key. A
+     * key that does not authenticate raises
+     * {@see \BillKit\Exception\AuthenticationException}.
+     *
+     * @param array<string, mixed> $params none yet; forwarded as the query
+     * @param array<string, mixed> $opts   timeout, max_retries, headers
+     */
+    public function ping(array $params = [], array $opts = []): Ping
+    {
+        if (array_key_exists('idempotency_key', $params)) {
+            throw new \InvalidArgumentException(
+                'BillKit: pass idempotency_key in the request options (the last argument), not in the params.',
+            );
+        }
+
+        return Ping::constructFrom(
+            $this->transport->request('GET', '/v1/ping', $params, null, RequestOptions::parse($opts)),
+        );
     }
 
     private static function apiKeyFromEnv(): ?string

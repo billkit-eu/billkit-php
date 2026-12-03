@@ -185,8 +185,8 @@ final class Subscription extends BillKitObject
      * subscription that is renewing; when renewal_state is canceling, paused or stopped, true only
      * until current_period_end. A renewing subscription imported from Stripe that is still waiting
      * for its customer to add a payment method is true until 14 days after the period they paid
-     * Stripe for, when it is canceled if still waiting. Use this rather than status to grant
-     * access.
+     * Stripe for (or after the import, when that period had already ended), when it is canceled if
+     * still waiting. Use this rather than status to grant access.
      */
     public readonly ?bool $serves_customer;
 

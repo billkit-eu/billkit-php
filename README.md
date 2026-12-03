@@ -343,6 +343,64 @@ test it for `null` rather than for presence.
 Pass the raw body (`php://input`, or `$request->getContent()` in Laravel and
 Symfony): a re-encoded payload has different bytes and will not verify.
 
+## Checking a key: `ping()`
+
+```php
+$ping = $client->ping();
+$ping->mode;        // 'test' or 'live', from the key's prefix
+$ping->tenant_id;   // the account the key belongs to
+```
+
+Nothing is written and nothing is charged. It is the one route that needs no
+scope, so a key narrowed to a single resource answers it as readily as a
+full-access one, which makes it the right start-up check for any key. A key
+that does not authenticate throws `AuthenticationException`.
+
+## Live events: `events->stream()`
+
+```php
+foreach ($client->events->stream(['type' => ['invoice.paid', 'invoice.payment_failed']]) as $event) {
+    // $event is the typed Event a webhook delivery of it would carry
+    if ($event instanceof \BillKit\Model\InvoicePaidEvent) {
+        Orders::markPaid($event->data?->id);
+    }
+}
+```
+
+`GET /v1/events/stream` as a generator. Each event is exactly what
+`Webhooks::verifySignature()` returns for the same delivery, because the
+stream carries the webhook body byte for byte. `type` narrows it (one type or
+a list; an unknown type throws `InvalidRequestException`), and
+`starting_after` replays everything recorded after an event id of yours before
+going live. Without it the stream starts from now.
+
+The connection is the SDK's to keep. It remembers the id of every event it
+hands you, and a dropped connection, a socket silent for 45 seconds (three
+missed keep-alives), the server's hourly `timeout`, a 5xx or a 429 is
+reconnected from that id (straight away after the hourly `timeout`, on the
+retry policy's backoff otherwise), for as long as you
+keep iterating, so nothing recorded in between is lost. An event a resume
+sends twice is skipped. `break` closes the connection.
+
+It throws instead of reconnecting when retrying cannot help: any failure
+before the first connection succeeds (after the usual retry budget), any other
+4xx (including a `starting_after` that has aged out of the event log), and the
+server ending the stream because the key was revoked
+(`AuthenticationException`, with the server's message). The `timeout` option
+bounds connecting and the response headers only; nothing bounds the stream
+itself.
+
+It is for reacting in near real time, or forwarding events during
+development. Nothing is retried at the event level, so use webhook endpoints
+for delivery you depend on.
+
+The bundled curl transport streams. Through an injected PSR-18 client the
+response body must not be buffered: Symfony's `Psr18Client` reads it lazily,
+while Guzzle's `sendRequest()` reads the whole body first and so never
+returns on a stream. The 45-second stall check is the curl transport's alone,
+because a blocking PSR-18 read cannot be interrupted; the client's own read
+timeout is the bound there.
+
 ## One-shot payments
 
 A single charge with no mandate: no subscription, no renewal.
@@ -549,6 +607,7 @@ Every method ends with `array $params = [], array $opts = []`; ids come first.
 | | `all` / `autoPagingIterator` (`status`, `payment_id`) | `Dispute`s |
 | `events` | `retrieve` | `Event` (typed subclass when known) |
 | | `all` / `autoPagingIterator` (`type`, `expand`) | `Event`s |
+| | `stream` (`type`, `starting_after`) | `Generator<Event>`, live and reconnecting |
 | `invoices` | `retrieve`, `void` | `Invoice` |
 | | `retrievePdf` | `string` |
 | | `sendEmail` | `InvoiceEmail` |
@@ -588,7 +647,8 @@ Every method ends with `array $params = [], array $opts = []`; ids come first.
 | | `listDeliveries` / `autoPagingIteratorDeliveries` (endpoint id first) | `WebhookDelivery`s |
 | | `retrieveDelivery`, `redeliver` (endpoint id, delivery id) | `WebhookDelivery` |
 
-Plus `BillKit\Webhooks::verifySignature()` (static) and `BillKit\EventType`.
+Plus `$client->ping()` (returns `Ping`), `BillKit\Webhooks::verifySignature()`
+(static) and `BillKit\EventType`.
 Every id argument must be non-empty: `retrieve('')` throws
 `\InvalidArgumentException` before any request.
 
@@ -614,7 +674,9 @@ $client = new BillKitClient(
 ```
 
 The bundled curl transport is the default. An injected client owns its own
-timeouts, so the `timeout` option does not reach it.
+timeouts, so the `timeout` option does not reach it. For `events->stream()` it
+must also stream response bodies rather than buffer them (Symfony's
+`Psr18Client` does; Guzzle's `sendRequest()` does not).
 
 ## Logging (PSR-3)
 
@@ -628,6 +690,10 @@ $client = new BillKitClient(apiKey: 'bk_test_...', logger: $monolog);
 - **debug**: one record per attempt and one per response (`method`, `url`,
   `attempt`, `status`, `duration_ms`, `request_id`).
 - **warning**: one record per retry, with the reason and the delay.
+
+`events->stream()` adds a debug record when a stream opens and when one
+ends, and a warning per reconnect with its reason and delay. Event payloads
+are never logged.
 
 **Never logged:** your API key or the `Authorization` header; request and
 response bodies; the query string (list filters carry values like `email=`);

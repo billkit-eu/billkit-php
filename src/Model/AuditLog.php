@@ -51,7 +51,11 @@ final class AuditLog extends BillKitObject
     public const ACTION_TENANT_BILLING_VAT_ID_UPDATED = 'tenant.billing_vat_id_updated';
     public const ACTION_TENANT_PROVIDER_CREDENTIAL_ROTATED = 'tenant.provider_credential_rotated';
     public const ACTION_TENANT_MOLLIE_CONNECTED = 'tenant.mollie_connected';
+    public const ACTION_TENANT_ONBOARDING_LINK_CREATED = 'tenant.onboarding_link_created';
     public const ACTION_TENANT_MOLLIE_PROFILE_CHANGED = 'tenant.mollie_profile_changed';
+    public const ACTION_TENANT_MOLLIE_DISCONNECTED = 'tenant.mollie_disconnected';
+    public const ACTION_TENANT_MOLLIE_IDENTITY_CLEARED = 'tenant.mollie_identity_cleared';
+    public const ACTION_TENANT_WENT_LIVE = 'tenant.went_live';
     public const ACTION_TENANT_DATA_EXPORTED = 'tenant.data_exported';
     public const ACTION_TENANT_DOMAIN_SET = 'tenant.domain_set';
     public const ACTION_TENANT_DOMAIN_CHECKED = 'tenant.domain_checked';
@@ -107,6 +111,7 @@ final class AuditLog extends BillKitObject
     public const ACTOR_TYPE_OPERATOR = 'operator';
     public const ACTOR_TYPE_CHECKOUT_SESSION = 'checkout_session';
     public const ACTOR_TYPE_ONE_SHOT_PAYMENT = 'one_shot_payment';
+    public const ACTOR_TYPE_PARTNER = 'partner';
 
     protected const MAP_FIELDS = ['metadata'];
 

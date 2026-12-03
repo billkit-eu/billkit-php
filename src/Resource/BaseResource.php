@@ -34,6 +34,15 @@ abstract class BaseResource
     }
 
     /**
+     * The transport, for a resource method that needs more than the helpers
+     * below (the event stream).
+     */
+    protected function transport(): Transport
+    {
+        return $this->transport;
+    }
+
+    /**
      * Percent-encode a caller-supplied id before it becomes a path segment.
      *
      * Ids reach the SDK from the caller's own storage, and one carrying
@@ -254,7 +263,7 @@ abstract class BaseResource
     /**
      * @param array<string, mixed> $params
      */
-    private static function refuseIdempotencyKey(array $params): void
+    protected static function refuseIdempotencyKey(array $params): void
     {
         if (array_key_exists('idempotency_key', $params)) {
             throw new \InvalidArgumentException(

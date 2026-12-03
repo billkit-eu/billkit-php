@@ -43,6 +43,12 @@ final class MockHttpClient implements ClientInterface
         return $this;
     }
 
+    /** Stage a 200 event stream: `$body` with `Content-Type: text/event-stream`. */
+    public function stageStream(string $body): self
+    {
+        return $this->stage(200, $body, ['Content-Type' => 'text/event-stream']);
+    }
+
     /** Stage a connection-level failure for the next request. */
     public function stageError(\Throwable $error): self
     {

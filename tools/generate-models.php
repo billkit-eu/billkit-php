@@ -57,9 +57,13 @@ final class ModelGenerator
     /**
      * Routes the SDK deliberately does not wrap; their schemas are not generated.
      * Console-only routes are not listed: the public document already leaves
-     * them out, so the spec is the filter.
+     * them out, so the spec is the filter. Empty since `ping` and
+     * `events->stream` were wrapped; kept so a future exclusion has one place
+     * to go.
+     *
+     * @var list<string>
      */
-    private const SKIPPED_PATHS = ['/v1/ping', '/v1/events/stream'];
+    private const SKIPPED_PATHS = [];
 
     /** Class names that are not "schema name minus Response". */
     private const RENAMES = [

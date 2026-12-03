@@ -10,6 +10,47 @@ cadence.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
+### Added
+- Audit-log literals for accounts a platform set up on the merchant's behalf:
+  actor type `partner`, actions `tenant.onboarding_link_created`,
+  `tenant.went_live`, `tenant.mollie_disconnected` and
+  `tenant.mollie_identity_cleared` (generated from the API spec).
+- `$client->ping()` returns the new `Model\Ping` (`tenant_id`, `mode`): the
+  route that needs no scope, for checking a key at start-up.
+- `$client->events->stream($params, $opts)` wraps `GET /v1/events/stream` as a
+  generator of typed `Event`s, the same objects `Webhooks::verifySignature()`
+  returns. It takes `type` and `starting_after`, seeds a cursor when none is
+  given, resumes from the last event handed over after a dropped connection,
+  a 45-second stall, the server's `timeout` frame, a 5xx or a 429, and skips
+  an event a resume sends twice. A failure before the first connection, any
+  other 4xx and an `unauthorized` frame are thrown instead. The bundled curl
+  transport reads the stream incrementally; an injected PSR-18 client must
+  not buffer response bodies.
+
+### Changed
+- Generated models regenerated against the current public spec: the
+  `Subscription::$serves_customer` docstring now covers an import whose paid
+  period had already ended.
+
+### Fixed
+- Through an HTTPS proxy, the bundled curl transport no longer reads the
+  proxy's own `200 Connection established` reply as the API's response. On
+  the event stream that reply was taken for a successful connection, so a
+  wrong key, an unknown `type` or an aged-out `starting_after` was never
+  raised and the stream reconnected forever; on every other call, headers
+  such as `X-Request-Id` and `Retry-After` could be read off the proxy's
+  block. Curl is told to suppress that block, and the stream also refuses a
+  header block curl reports before the server has answered.
+- `events->stream()` refuses a 2xx that is not `text/event-stream` (a captive
+  portal, a `baseUrl` pointing at a website, a proxy's page) with an
+  `ApiException` carrying the status and the start of the body, instead of
+  reconnecting to it forever.
+- The stream's 45-second stall check no longer counts the time your loop
+  body spends on an event: it starts when the SDK next waits on the socket,
+  so a slow handler no longer causes a needless reconnect.
+
 ## [1.1.1] - 2026-10-19
 
 ### Changed
@@ -718,7 +759,8 @@ First public release.
   is what lets Monolog, Laravel's `Log` channel and Symfony's logger all drop
   straight in.
 
-[Unreleased]: https://github.com/billkit-eu/billkit-php/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/billkit-eu/billkit-php/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/billkit-eu/billkit-php/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/billkit-eu/billkit-php/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/billkit-eu/billkit-php/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/billkit-eu/billkit-php/compare/v0.9.0...v1.0.0
